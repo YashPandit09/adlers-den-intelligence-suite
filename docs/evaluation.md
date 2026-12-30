@@ -57,7 +57,7 @@ Observed precision was 124 ÷ 132 = **93.9%**. This sample cannot establish how 
 
 In a separate sample of 25 companies across finance, IT and manufacturing, Apollo supplied at least one qualifying contact for 17 (68%). Hunter supplied contacts for four more. The combined workflow covered 21 out of 25 (84%), a gain of **16 percentage points**. Four companies remained unresolved. This measure says nothing about conversion, delivery or reply rates.
 
-The [browser simulation](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads) uses fictional contacts and fixed outcomes. It demonstrates review and exclusion rules. Its counts are independent of both evaluations above.
+The [browser simulation](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads) uses 25 real company names with simulated contacts to demonstrate recipient selection, template choice, review and exclusions. The demo directory is separate from the historical evaluation samples.
 
 ## Verification
 

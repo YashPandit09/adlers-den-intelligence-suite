@@ -413,7 +413,7 @@ function Composer({ people, copies, save, send }) {
         <label>
           Message
           <textarea
-            rows={10}
+            rows={13}
             value={copy.body}
             onChange={(e) =>
               edit({ [kind]: { ...copy, body: e.target.value } })

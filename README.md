@@ -1,12 +1,12 @@
 # Adler’s Den Intelligence Suite
 
-[Open the interactive demo](https://yashpandit09.github.io/adlers-den-intelligence-suite/) · [Case study](https://yashpandit09.github.io/adlers-den-intelligence-suite/#story) · [Evaluation](docs/evaluation.md) · [Architecture](docs/architecture.md) · [Walkthrough](https://github.com/YashPandit09/adlers-den-intelligence-suite/releases/tag/v1.0.0)
+[Open the interactive demo](https://yashpandit09.github.io/adlers-den-intelligence-suite/) · [Case study](https://yashpandit09.github.io/adlers-den-intelligence-suite/#story) · [Evaluation](docs/evaluation.md) · [Architecture](docs/architecture.md) · [Outreach preview](docs/outreach.png)
 
 **Yash Pandit · AI Enablement Intern · April–July 2026**
 
 How should a chocolate maker price a festive hamper, and which corporate buyers should the team approach? I built two tools for Adler’s Den to answer those questions. This personal edition lets you review the evidence, change a price and try the outreach workflow in your browser.
 
-The demo needs no sign-in or keys. Prices come from saved listings. The prospects are fictional and all outreach stays in memory.
+The demo needs no sign-in or keys. Prices come from saved listings. The lead demo uses public company names and simulated roles. No email is sent, and no customer relationship is implied.
 
 [![Diwali hamper with price per edible pack, competing listings and median comparison](docs/benchmark.png)](https://yashpandit09.github.io/adlers-den-intelligence-suite/#product/diwali)
 
@@ -14,9 +14,18 @@ The demo needs no sign-in or keys. Prices come from saved listings. The prospect
 
 1. [Open the Diwali hamper](https://yashpandit09.github.io/adlers-den-intelligence-suite/#product/diwali). Choose **Check the math**. The tag and tray are excluded from the edible pack count.
 2. Select **Test a price** and enter ₹7,200. The result moves from 24.1% below the peer median to 12.7% above it. Share the scenario, export the CSV or print the report.
-3. [Review a prospect](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads/400051). Select Northwind Analytics, find a sample contact and edit the draft. After reviewing and simulating a send, check the 90-day cooldown.
+3. [Find companies in Bandra Kurla Complex](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads/400051). Select ICICI Bank and JSW Group, then choose **Find contacts**. Select an HR lead and an operations lead.
+4. Choose **Review drafts**. Compare the predefined introduction with the sample AI draft. Edit and approve each message, simulate the batch, then return to contacts to see the 90-day cooldown for those recipients.
 
-[![Fictional corporate prospects with qualification details and eligibility filters](docs/leads.png)](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads)
+[![Five Bandra Kurla Complex companies with location sources and filters](docs/leads.png)](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads)
+
+<details>
+<summary>See decision-maker selection and the two email options</summary>
+
+![Simulated decision-makers for a Mumbai company](docs/contacts.png)
+![Predefined and AI draft options with per-recipient review](docs/outreach.png)
+
+</details>
 
 ## A pricing mistake worth catching
 
@@ -41,7 +50,7 @@ The sales team could search for corporate prospects by PIN code or business comp
 
 | Question | July 2026 sample | Observed result |
 |---|---|---|
-| Which companies were relevant for outreach? | 132 manually reviewed results across four pincodes | 124 relevant, or 93.9% precision |
+| Which companies were relevant for outreach? | 132 manually reviewed company results | 124 relevant, or 93.9% precision |
 | Did a second provider improve contact coverage? | 25 companies, with 17 covered by Apollo | Hunter added four, bringing coverage from 68% to 84% |
 
 These figures come from the internship report. [Review the counts, assumptions and limitations](docs/evaluation.md). The demo does not measure commercial outcomes or live API speed.

@@ -7,14 +7,16 @@ flowchart LR
   A[Reviewed listings] --> B[Unit prices and median]
   B --> C[Product report]
   C --> D[Shareable scenario and CSV]
-  E[Fictional companies] --> F[Tier and exclusions]
-  F --> G[Editable pitch]
+  E[Saved Mumbai searches] --> F[Select companies and eligible roles]
+  F --> G[Edit predefined or sample AI draft]
   G --> H[Review and simulation]
   H --> I[Session log and cooldown]
   I --> F
 ```
 
 Only the React build in `dist/` goes to Pages. The app reads local snapshots and uses fragment routes for refreshable scenarios. It holds outreach activity in React memory. Reloading or resetting clears the session. No service account, delivery transport, webhook or remote database is mounted. External source links open only when a visitor follows them.
+
+The [directory](../services/leads/directory.js) lists five companies per saved search and links to public location references. The original service searched by Indian PIN or business complex and returned up to three contacts per lookup. The demo shows three priority roles and two extra examples for each company. Its tiers, provider labels, contact history and role inboxes are simulated. The predefined examples illustrate role-based templates. The AI examples are prewritten. Editing either draft or changing versions clears the approval for that recipient.
 
 ## Internship systems
 
