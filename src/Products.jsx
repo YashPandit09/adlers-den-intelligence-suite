@@ -51,7 +51,7 @@ function exportReport(p, price, b) {
     [
       "Adler’s Den",
       p.title,
-      price,
+      price ?? p.listing,
       p.size,
       b.own?.toFixed(2),
       price === p.price ? "Saved sample" : "Scenario",
@@ -94,7 +94,7 @@ function Evidence({ b, p }) {
       : (a[sort] ?? Infinity) - (b[sort] ?? Infinity),
   );
   return (
-    <section className="panel evidence" id="evidence">
+    <section className="panel evidence" id="evidence" tabIndex={-1}>
       <div className="between">
         <h2>Competitor evidence</h2>
         <div className="controls">
@@ -214,14 +214,20 @@ function Chart({ b, p }) {
             <span>
               {r.brand}
               <small>
-                {r.id === "self" ? "Your selection" : r.name.split(" | ")[0]}
+                {r.id === "self"
+                  ? "Your selection"
+                  : (r.estimate
+                      ? "Estimate · "
+                      : r.context
+                        ? "Context · "
+                        : "") + r.name.split(" | ")[0]}
               </small>
             </span>
             <div className="track">
               <div style={{ width: (100 * r[mode]) / max + "%" }} />
             </div>
             <strong>
-              {r.estimate ? "≈ " : ""}
+              {r.estimate && isRate ? "≈ " : ""}
               {money(r[mode], isRate ? 2 : 0)}
             </strong>
           </div>
@@ -333,9 +339,11 @@ export default function Products({ p, price }) {
             )}
             <button
               className="plain"
-              onClick={() =>
-                document.getElementById("evidence").scrollIntoView()
-              }
+              onClick={() => {
+                const section = document.getElementById("evidence");
+                section.focus({ preventScroll: true });
+                section.scrollIntoView();
+              }}
             >
               View evidence <ArrowRight />
             </button>
@@ -353,6 +361,7 @@ export default function Products({ p, price }) {
               <label>
                 Price (₹){" "}
                 <input
+                  autoFocus
                   name="price"
                   type="number"
                   defaultValue={price}
@@ -383,6 +392,30 @@ export default function Products({ p, price }) {
             Pricing insight
           </div>
           <h2>{direction}</h2>
+          {b.delta != null && (
+            <div className="proof">
+              <details>
+                <summary>
+                  Check the math <ChevronDown />
+                </summary>
+                <p>
+                  {money(price)} ÷ {p.size} = {money(b.own, 2)} per {p.unit}.
+                </p>
+                <p>
+                  Sorted peer prices per {p.unit}:{" "}
+                  {[...b.peers]
+                    .sort((x, y) => x.rate - y.rate)
+                    .map((x) => money(x.rate, 2))
+                    .join(", ")}
+                  . The two middle prices average {money(b.center, 2)}.
+                </p>
+                <p>
+                  Percentage change = (your unit price ÷ peer median − 1) × 100.
+                  Rounding happens after comparison.
+                </p>
+              </details>
+            </div>
+          )}
           <p>
             {b.center
               ? "The median of " +

@@ -191,7 +191,7 @@ export default {
         brand: "Amazon (3rd party)",
         name: "70% Dark Chocolate",
         price: null,
-        url: "https://www.amazon.in/70-dark-chocolate/s",
+        url: null,
       },
       {
         brand: "Soothys",

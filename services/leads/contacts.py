@@ -401,4 +401,3 @@ def find_contacts(company_name: str, domain: str) -> list[dict]:
 
     # PRD §6.2 — Return max 3 decision-makers per company
     return clean_contacts[:3]
-

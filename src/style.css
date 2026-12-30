@@ -830,3 +830,67 @@ textarea,
     break-inside: avoid;
   }
 }
+.meter,
+.meter span {
+  display: block;
+  height: 5px;
+  border-radius: 8px;
+  background: #ebd5c3;
+}
+.meter {
+  margin-top: 12px;
+}
+.meter span {
+  background: var(--ink);
+}
+.funnel > div:nth-child(3) .meter span {
+  background: var(--coral);
+}
+.proof summary {
+  font-size: 0.94rem;
+  color: var(--accent);
+  border: none;
+  padding-top: 8px;
+  justify-content: start;
+}
+.proof summary svg:last-child {
+  margin-left: 0;
+}
+.proof details[open] {
+  padding: 0 14px;
+  border-left: 2px solid var(--coral);
+}
+.pricing + a {
+  display: block;
+  margin-top: 10px;
+}
+@media (max-width: 380px) {
+  .figures > div {
+    padding: 0 8px;
+  }
+  .figures strong {
+    font-size: 1.05rem;
+  }
+  .brand img {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (max-width: 340px) {
+  .figures {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .figures > div {
+    border-left: none;
+    padding: 0;
+  }
+  .top .tools span {
+    margin: 0;
+    padding: 2px 5px;
+  }
+  .tools a,
+  .tools button {
+    padding: 5px;
+  }
+}

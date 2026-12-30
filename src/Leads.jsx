@@ -24,7 +24,7 @@ function Review({ company: c, log, setLog }) {
   const sent = log.some((e) => e.id === c.id);
   const [reviewed, review] = useState(false);
   return (
-    <aside className="panel review">
+    <aside className="panel review" tabIndex={-1}>
       <div className="kicker">
         <i />
         Lead review
@@ -222,6 +222,9 @@ export default function Leads({ area, log, setLog }) {
           <div key={title}>
             <small>{title}</small>
             <strong>{value}</strong>
+            <span className="meter" aria-hidden="true">
+              <span style={{ width: (100 * value) / matches.length + "%" }} />
+            </span>
           </div>
         ))}
       </div>
@@ -239,7 +242,11 @@ export default function Leads({ area, log, setLog }) {
               onClick={() => {
                 setSelected(c.id);
                 if (matchMedia("(max-width:820px)").matches)
-                  document.querySelector(".review")?.scrollIntoView();
+                  requestAnimationFrame(() => {
+                    const row = document.querySelector(".review");
+                    row?.focus({ preventScroll: true });
+                    row?.scrollIntoView();
+                  });
               }}
             >
               <b className="initial">{c.name[0]}</b>

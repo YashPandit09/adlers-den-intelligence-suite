@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
 
+import cleaning
+from types import SimpleNamespace
 import discovery
 import pitches
 import contacts
@@ -31,6 +33,10 @@ class ResearchTests(unittest.TestCase):
               patch.object(contacts, "clean_contact_data", side_effect=lambda x: x)):
             contacts.find_contacts("Example", "office.example")
             fallback.assert_not_called()
+
+    def test_null_mx_is_not_a_contactable_domain(self):
+        with patch.object(cleaning.dns.resolver, "resolve", return_value=[SimpleNamespace(exchange=".")]):
+            self.assertFalse(cleaning.verify_mx_record("office.example"))
 
     def test_no_key_draft(self):
         with patch.object(pitches, "GROQ_API_KEY", None), patch.object(pitches, "GEMINI_API_KEY", None):

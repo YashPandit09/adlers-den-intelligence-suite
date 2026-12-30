@@ -33,7 +33,7 @@ def verify_mx_record(domain: str) -> bool:
     """
     Validation (PRD §141):
     - Performs MX record verification on domain.
-    - Prevents sending to domains that cannot receive mail.
+    - An MX record is a domain-level signal, not proof of mailbox delivery.
     """
     if not domain:
         return False
@@ -41,7 +41,7 @@ def verify_mx_record(domain: str) -> bool:
     try:
         # Resolve MX records
         answers = dns.resolver.resolve(domain, 'MX')
-        if answers:
+        if any(str(record.exchange) != "." for record in answers):
             logger.info(f"MX record found for domain: {domain}")
             return True
     except Exception as e:
