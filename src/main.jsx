@@ -12,6 +12,60 @@ const tabs = [
   ["leads", "Lead intelligence"],
   ["story", "Case study"],
 ];
+const highlights = [
+  [
+    "80% less time",
+    "Competitor lookup",
+    "92 seconds → 18.4 seconds on average across five products.",
+  ],
+  [
+    "124 of 132",
+    "Relevant prospects",
+    "The team reviewed companies found by location. Searches support Indian PIN codes and business complexes.",
+  ],
+  [
+    "68% → 84%",
+    "Decision-maker coverage",
+    "Hunter found contacts at four more companies after Apollo covered 17 of 25.",
+  ],
+  [
+    "5 h → <15 min",
+    "Estimated outreach effort",
+    "Hands-on time to prepare and send 20 personalized emails.",
+  ],
+  [
+    "Under 2 min",
+    "Monthly GST matching",
+    "A separate Apps Script tool reconciled Tally purchases with GSTR-2A and GSTR-2B.",
+  ],
+];
+function Impact() {
+  return (
+    <section className="impact" aria-label="Internship impact">
+      <div className="between">
+        <h2>Internship impact</h2>
+        <a
+          className="inline"
+          href={github + "/blob/main/docs/evaluation.md#internship-impact"}
+        >
+          Evidence and limits <ArrowUpRight />
+        </a>
+      </div>
+      <p>Adler’s Den · 2026 project reports · Select a result for details.</p>
+      <div className="metrics">
+        {highlights.map(([metric, label, note]) => (
+          <details key={label}>
+            <summary>
+              <strong>{metric}</strong>
+              <span>{label}</span>
+            </summary>
+            <p>{note}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
 function Story() {
   return (
     <article className="story">
@@ -27,6 +81,7 @@ function Story() {
           and prepares a pitch for human review.
         </p>
       </div>
+      <Impact />
       <div className="split">
         <section className="panel">
           <h2>What makes a fair comparison?</h2>
@@ -56,9 +111,9 @@ function Story() {
             Google Sheets.
           </p>
           <p>
-            Across four pincodes, the July report records 124 relevant companies
-            out of 132 manually reviewed. The team could inspect candidates
-            before contacting them.
+            The team could search by PIN code or business complex across India,
+            then select companies for decision-maker lookup. Of 132 companies
+            reviewed in the discovery test, 124 were relevant.
           </p>
           <p>
             In a separate 25-company sample, Apollo found qualifying contacts
@@ -170,6 +225,7 @@ function App() {
         </div>
       )}
       <main className="wrap" key={hash + ":" + key}>
+        {!path && <Impact />}
         {page[0] === "leads" ? (
           <Leads area={area} log={log} setLog={setLog} />
         ) : page[0] === "story" ? (

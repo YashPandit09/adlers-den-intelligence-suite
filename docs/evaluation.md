@@ -2,6 +2,20 @@
 
 The product examples below run in the browser. The lead results are aggregates from the July 2026 internship project report, sections 6.1–6.2. The public repository excludes raw contact records and internal reports. The original lead runs have not been repeated here.
 
+## Internship impact
+
+The figures below come from the internship records. I checked the counts and arithmetic against the reports. The underlying production timers, contact records and operator time sheets are unavailable for independent replay.
+
+| Workflow | Reported result | Interpretation |
+|---|---|---|
+| Competitor retrieval | About 92 seconds in V1 to 18.4 seconds in V2, averaged over five test products | Roughly 80% less lookup time. The final SIP report gives 92 seconds in the text and 92.4 in the comparison table. This measures software versions, not an entire manual research cycle. |
+| Corporate discovery | 124 relevant results among 132 reviewed | 93.9% observed precision. The system accepts PIN codes and business complexes across India. The sample below describes evaluation locations only. |
+| Decision-maker lookup | 17 of 25 companies with Apollo, 21 with Hunter fallback | Four additional companies covered, up 16 percentage points. The baseline was Apollo alone. No manual lead count was recorded. |
+| Email preparation and delivery | About five hours manually versus under 15 minutes of operator input per 20 personalized emails | An estimate from the outreach report conclusion, equivalent to roughly 4 hours 45 minutes less hands-on work. It excludes background processing. |
+| Monthly GST reconciliation | Under two minutes for the reported V4 run | The separate Google Apps Script tool matched Tally purchases with GSTR-2A/2B, normalized invoice identifiers and combined tax lines. The finance team accepted it on 20 June 2026. No timed manual baseline was recorded. |
+
+Sources include the final Summer Internship Project report (chapter 4, including the GST acceptance record), May week 4 testing notes, and the corporate outreach project report (sections 6.1–6.2 and conclusion). The outreach report also describes a different batch of 30 companies. Its time estimates are excluded from the 20-email comparison. The public demo uses snapshots and simulated outreach, and does not execute the finance workflow.
+
 ## Price per edible pack
 
 Open the [Diwali hamper](https://yashpandit09.github.io/adlers-den-intelligence-suite/#product/diwali) and expand **Check the math**. The saved catalogue lists eight jars, two pouches, two stir sticks, a gift tag and a tray. This edition counts the twelve edible retail packs. A box of bonbons counts once. Different weights and ingredient costs limit what this comparison can establish.

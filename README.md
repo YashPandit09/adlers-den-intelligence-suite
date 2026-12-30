@@ -33,7 +33,11 @@ One saved report used the weight of a single 80 g tablet for a five-tablet box. 
 
 </details>
 
-## Internship results
+## Internship impact
+
+The second version cut average competitor lookup time by **about 80%** across five test products. Automated drafting and delivery reduced estimated hands-on work for 20 emails from about five hours to under 15 minutes. A separate Google Apps Script reconciled monthly Tally purchases with GSTR-2A/2B in under two minutes in the reported run.
+
+The sales team could search for corporate prospects by PIN code or business complex across India. The figures below describe the evaluation samples.
 
 | Question | July 2026 sample | Observed result |
 |---|---|---|

@@ -106,3 +106,21 @@ for (const width of [360, 640, 820, 1280]) {
     }
   });
 }
+test("impact distinguishes eligibility, coverage and estimated time", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const impact = page.getByRole("region", { name: "Internship impact" });
+  await expect(impact.locator("details")).toHaveCount(5);
+  await impact
+    .locator("summary")
+    .filter({ hasText: "Decision-maker coverage" })
+    .press("Enter");
+  await expect(impact.getByText(/four more companies/)).toBeVisible();
+  await impact.getByText("Estimated outreach effort").click();
+  await expect(impact.getByText(/20 personalized emails/)).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});
