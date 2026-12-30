@@ -358,7 +358,9 @@ export default function Products({ p, price, input, link }) {
                     : "Edible packs"
                   : p.id === "rochers"
                     ? "Pack options"
-                    : "Weight"}
+                    : p.unit === "item"
+                      ? "Edible packs"
+                      : "Weight"}
               </small>
               <strong>
                 {p.size

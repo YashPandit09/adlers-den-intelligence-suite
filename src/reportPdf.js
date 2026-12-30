@@ -101,6 +101,14 @@ export async function download({ product: p, price, analysis: a }) {
   if (a.range) text("Peer range at this size · ₹" + a.range.join(" to ₹"));
   text(p.limit);
   text("Composition quality", true);
+  if (p.original)
+    text(
+      "Original model rating · " +
+        p.original.rating +
+        " / " +
+        p.original.qualityConfidence +
+        " confidence",
+    );
   text(a.strength + " " + a.risk);
   text("First priority", true);
   text(a.action + " " + a.impact);

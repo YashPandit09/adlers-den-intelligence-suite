@@ -76,9 +76,10 @@ function Story() {
         </div>
         <h1>From chocolate pricing to corporate gifting</h1>
         <p>
-          At Adler’s Den, I built two tools for the team. One compares products
-          whose pack sizes differ. The other finds potential corporate buyers
-          and prepares a pitch for human review.
+          At Adler’s Den, I built two tools for the team. One extracts product
+          details, compares pack prices and helps the team evaluate new
+          concepts. The other finds potential corporate buyers and prepares a
+          pitch for human review.
         </p>
       </div>
       <Impact />
@@ -185,7 +186,7 @@ function App() {
     <>
       <header className="site">
         <div className="wrap top">
-          <a href="#product" className="brand">
+          <a href="#" className="brand">
             <img src="./mark.svg" width="36" height="36" alt="" />
             Adler’s Den
           </a>
@@ -228,7 +229,30 @@ function App() {
         </div>
       )}
       <main className="wrap" key={hash + ":" + key}>
-        {!path && <Impact />}
+        {!path && (
+          <>
+            <section
+              className="launch noPrint"
+              aria-label="Internship projects"
+            >
+              <a href="#product/new">
+                <span className="kicker">Product intelligence</span>
+                <strong>
+                  Research a product <ArrowRight />
+                </strong>
+                <span>Compare a listing or test a launch concept.</span>
+              </a>
+              <a href="#leads">
+                <span className="kicker">Lead intelligence</span>
+                <strong>
+                  Find corporate buyers <ArrowRight />
+                </strong>
+                <span>Explore Mumbai companies and review outreach.</span>
+              </a>
+            </section>
+            <Impact />
+          </>
+        )}
         {page[0] === "leads" ? (
           <Leads
             area={area}

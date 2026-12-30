@@ -87,7 +87,7 @@ function Viewer({ data }) {
   );
 }
 function Desk({ initial }) {
-  const [mode, tab] = useState(initial);
+  const mode = initial;
   const [free, toggle] = useState(false);
   const [url, setURL] = useState(samples[0].source);
   const [rows, update] = useState(recent);
@@ -190,7 +190,7 @@ function Desk({ initial }) {
             aria-current={mode === k ? "page" : undefined}
             onClick={() => {
               fail("");
-              tab(k);
+              location.hash = "product/" + k;
             }}
           >
             <Icon />
@@ -218,7 +218,13 @@ function Desk({ initial }) {
             elsewhere.
           </p>
           {!rows.length && (
-            <button onClick={() => tab("new")}>Start an analysis</button>
+            <button
+              onClick={() => {
+                location.hash = "product/new";
+              }}
+            >
+              Start an analysis
+            </button>
           )}
           {rows.map((r) => (
             <div className="between past" key={r.hash}>
@@ -325,6 +331,8 @@ function Desk({ initial }) {
                       cocoa: "Cocoa %",
                       weight: "Weight (g)",
                       ingredients: "Key ingredients",
+                      dietary: "Dietary attributes",
+                      certifications: "Certifications",
                       occasion: "Occasion",
                       positioning: "Positioning notes",
                     }).map(([k, v]) => {

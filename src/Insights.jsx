@@ -43,8 +43,8 @@ export function Overview({ p, a }) {
         <p className="caveat">
           Directional findings.{" "}
           {a.benchmark.peers.length < 2
-            ? "Fewer than two verified unit prices qualify for comparison."
-            : "Check the composition before relying on this report."}
+            ? "Fewer than two verified competitor unit prices qualify for comparison."
+            : "The comparison is limited. Check the pack size, recipe and price before making a decision."}
         </p>
       )}
       {a.direct !== null && (
@@ -86,6 +86,12 @@ export function Profile({ p, a }) {
             }
           />
         </div>
+        {p.original && (
+          <small>
+            Original classification confidence ·{" "}
+            {p.original.classificationConfidence}
+          </small>
+        )}
         {p.note && <p>{p.note}</p>}
         <dl className="attributes">
           {Object.entries(p.profile)
@@ -123,10 +129,22 @@ export function Profile({ p, a }) {
         <section className="panel reportBlock">
           <div className="kicker">{a.assessment}</div>
           <h2>Composition quality</h2>
-          <Score
-            label="Confidence"
-            value={filled / total >= 0.5 ? "Medium" : "Low"}
-          />
+          {p.original ? (
+            <>
+              <p>
+                Original model rating · <strong>{p.original.rating}</strong>
+              </p>
+              <Score
+                label="Original confidence"
+                value={p.original.qualityConfidence}
+              />
+            </>
+          ) : (
+            <Score
+              label="Confidence"
+              value={filled / total >= 0.5 ? "Medium" : "Low"}
+            />
+          )}
           <h3>{p.id === "custom" ? "Proposed composition" : "Strength"}</h3>
           <p>{a.strength}</p>
           <h3>What to check</h3>

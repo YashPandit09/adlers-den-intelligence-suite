@@ -244,7 +244,15 @@ function assemble(input) {
   };
 }
 export const samples = [
-  ...products.map((p) => ({ ...p, profile: fields[p.id] })),
+  ...products.map((p) => ({
+    ...p,
+    profile: fields[p.id],
+    original: {
+      rating: "Good",
+      qualityConfidence: p.id === "cardamom" ? "Medium" : "High",
+      classificationConfidence: "High",
+    },
+  })),
   ...archive.map(([id, title, type, price, size, slug, Ingredients, Format]) =>
     assemble({
       id,
@@ -333,6 +341,16 @@ export function concept(raw) {
           )
           ?.join(", ")
       : read("ingredients"),
+    Dietary: brief
+      ? brief
+          .match(/\b(?:vegan|gluten[- ]free|dairy[- ]free|sugar[- ]free)\b/gi)
+          ?.join(", ")
+      : read("dietary"),
+    Certifications: brief
+      ? brief
+          .match(/(?:fairtrade|certified organic|rainforest alliance)/gi)
+          ?.join(", ")
+      : read("certifications"),
     Occasion: extract(
       "occasion",
       /Diwali|Easter|Christmas|Rakhi|Valentine|Holi|wedding|birthday|corporate/i,
@@ -364,7 +382,7 @@ export function analyse(p, price = p.price) {
           Math.round(Math.max(...rates) * p.size),
         ]
       : null;
-  const score = b.peers.length >= 4 ? "Medium" : "Low";
+  const score = b.delta != null && b.peers.length >= 4 ? "Medium" : "Low";
   const quality =
     p.rows.length >= 4 ? "High" : p.rows.length >= 2 ? "Medium" : "Low";
   const occasion = p.profile.Occasion;

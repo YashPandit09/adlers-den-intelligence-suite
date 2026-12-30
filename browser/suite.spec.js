@@ -206,3 +206,66 @@ test("impact distinguishes eligibility, coverage and estimated time", async ({
     360,
   );
 });
+test("product discovery, progress, archived snack and history controls", async ({
+  page,
+}) => {
+  await page.goto("./#product/new");
+  await expect(page.locator(".studio aside a")).toHaveCount(8);
+  await page
+    .getByLabel("Product URL")
+    .fill("https://adlersden.com/product/unknown/");
+  await page.getByText("Run analysis").click();
+  await expect(page.getByRole("alert")).toContainText("No saved listing");
+  await page.getByRole("button", { name: "Chilli Guava" }).click();
+  await page.getByText("Run analysis").click();
+  await expect(page.getByRole("status")).toContainText("Prepare report");
+  await expect(page.locator(".heroCopy h2")).toHaveText("Chilli Guava");
+  await expect(page.locator(".evidence details")).toHaveCount(2);
+  await page.getByText("History", { exact: true }).click();
+  await page.reload();
+  await page.getByLabel("Delete Chilli Guava").click();
+  await expect(page.locator(".past")).toHaveCount(0);
+});
+test("structured launch, editable scenario, PDF and JSON round trip", async ({
+  page,
+}) => {
+  await page.goto("./#product/concept");
+  await page.getByLabel("Concept name").fill("Coffee test bar");
+  await page.getByLabel("Target price").fill("315");
+  await page.getByLabel("Weight (g)").fill("70");
+  await page.getByLabel("Key ingredients").fill("coffee, cocoa");
+  await page.getByText("Run analysis").click();
+  await expect(page.locator(".heroCopy")).toContainText("₹4.50");
+  await page.getByText("Test a price").click();
+  await page.locator("[name=price]").fill("350");
+  await page.getByText("Apply", { exact: true }).click();
+  await expect(page.locator(".heroCopy")).toContainText("₹5.00");
+  const fs = await import("node:fs/promises");
+  const pdf = page.waitForEvent("download");
+  await page.getByText("Download PDF").click();
+  expect(
+    (await fs.readFile(await (await pdf).path())).subarray(0, 5).toString(),
+  ).toBe("%PDF-");
+  const json = page.waitForEvent("download");
+  await page.getByText("Export JSON").click();
+  const path = await (await json).path();
+  await page.getByText("New analysis", { exact: true }).click();
+  await page.locator("#restore").setInputFiles(path);
+  await expect(page.locator(".heroCopy")).toContainText("₹5.00");
+  await page.getByText("Restore saved price").click();
+  await expect(page.locator(".heroCopy")).toContainText("₹4.50");
+});
+test("text brief on mobile and occasion warning", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 });
+  await page.goto("./#product/concept");
+  await page.getByText("Text brief", { exact: true }).click();
+  await page
+    .locator("textarea")
+    .fill("Rakhi hamper, 12 items, almonds, ₹3,600");
+  await page.getByText("Run analysis").click();
+  await expect(page.locator(".heroCopy")).toContainText("₹300.00");
+  await expect(page.getByText(/Limited occasion matches/)).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});
