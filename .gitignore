@@ -19,3 +19,4 @@ playwright-report/
 *credentials*.json
 *.pem
 *.key
+docs/walkthrough.webm
