@@ -1,5 +1,19 @@
 export default [
   {
+    name: "70% Premium Dark Chocolate Bar, 70 g",
+    brand: "999 Chocolat",
+    price: 280,
+    url: "https://www.amazon.in/dp/B0CNKH5M66",
+    singleGrams: 70,
+  },
+  {
+    name: "Rocky Road Milk Chocolate Bar, 120 g",
+    brand: "Fabelle",
+    price: 495,
+    url: "https://www.amazon.in/dp/B07S8NLMH8",
+    singleGrams: 120,
+  },
+  {
     name: "Sea Salt Caramel Barks",
     brand: "Entisi",
     price: 1320,

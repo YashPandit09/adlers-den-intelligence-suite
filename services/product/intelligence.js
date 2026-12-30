@@ -164,38 +164,54 @@ function match(profile, title, hamper) {
           : !/hamper|dried fruit|dry fruit|gifting/.test(n);
       const hits = terms.filter((t) => n.includes(t.replace(/s$/, "")));
       const format = /\bbars?\b/.test(text) && /\bbars?\b/.test(n);
+      const single = format && /^bars?$/i.test(profile.Format) && r.singleGrams;
       const festival = /diwali|christmas/.exec(text)?.[0];
       const mismatch =
         festival && /diwali|christmas/.test(n) && !n.includes(festival);
       return {
         r,
         hits,
+        single,
         score:
           relevant && !mismatch
-            ? hits.length * 2 + Number(hamper || snack || format)
+            ? hits.length * 2 +
+              Number(hamper || snack || format) +
+              (single ? 0.5 : 0)
             : 0,
       };
     })
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, 8)
-    .map(({ r, hits }, id) => ({
-      id,
-      name: r.name,
-      brand: r.brand,
-      url: r.url,
-      price: r.price,
-      exclude: !r.price
-        ? "Price unavailable"
-        : hits.length
-          ? "Reference only"
-          : "Wider market",
-      basis:
-        (hits.length
-          ? "Shared terms — " + hits.join(", ")
-          : "Broader category reference") +
-        ". Pack equivalence has not been verified.",
-    }));
+    .map(({ r, hits, single }, id) =>
+      single
+        ? {
+            id,
+            brand: r.brand,
+            name: r.name,
+            url: r.url,
+            price: r.price,
+            size: single,
+            basis: "Single bar weight from the archived title. Recipes differ.",
+          }
+        : {
+            id,
+            name: r.name,
+            brand: r.brand,
+            url: r.url,
+            price: r.price,
+            exclude: !r.price
+              ? "Price unavailable"
+              : hits.length
+                ? "Reference only"
+                : "Wider market",
+            basis:
+              (hits.length
+                ? "Shared terms — " + hits.join(", ")
+                : "Broader category reference") +
+              ". Pack equivalence has not been verified.",
+          },
+    );
 }
 function assemble(input) {
   const { id, title, type, price, size, source, profile } = input;
@@ -203,6 +219,7 @@ function assemble(input) {
   const missing = Object.keys(profile).filter((k) => !profile[k]);
   const total = Object.keys(profile).length;
   const rows = match(profile, title, hamper);
+  const bars = rows.some((r) => r.size);
   return {
     ...input,
     listing: price ? "₹" + price : "Unset",
@@ -218,7 +235,9 @@ function assemble(input) {
         : "Unit price uses the proposed pack weight.",
     limit: source
       ? "Reconstructed from archived catalogue and handover records. Reference prices may cover different pack sizes."
-      : "Concept inputs are proposals. Confirm pack sizes and cost before choosing a launch price.",
+      : bars
+        ? "The benchmark compares single bars by weight. Milk and dark recipes, inclusions and cocoa content differ. This is a broad format comparison."
+        : "Concept inputs are proposals. Confirm pack sizes and cost before choosing a launch price.",
     advice:
       advice[id]?.[2] ||
       "Collect two equivalent pack prices before settling on a launch price.",
@@ -365,12 +384,14 @@ export function analyse(p, price = p.price) {
           " the peer median";
   const next =
     b.delta == null
-      ? p.advice
+      ? b.center
+        ? "Enter a price and weight to compare against the reference bars."
+        : p.advice
       : b.delta > 0
         ? "Test whether the contents justify a premium before moving above the peer midpoint."
         : "Test a second price near ₹" +
           Math.round(b.center * p.size).toLocaleString("en-IN") +
-          " for the same pack count. Confirm costs before changing the shelf price.";
+          " at this size. Confirm costs before changing the shelf price.";
   const first = p.rows[0];
   const focus = p.profile.Ingredients || p.profile.Format || p.title;
   const notes = advice[p.id] || [
@@ -389,6 +410,12 @@ export function analyse(p, price = p.price) {
       " before committing to a launch.",
   ];
   const [strength, risk, action, impact, gap] = notes;
+  const assessment =
+    p.id === "custom"
+      ? "Concept review"
+      : p.source
+        ? "Product review"
+        : "Launch review";
   const summary =
     p.title +
     " · " +
@@ -402,6 +429,7 @@ export function analyse(p, price = p.price) {
         " the closest formats separately from price.");
   return {
     summary,
+    assessment,
     verdict,
     next,
     range,

@@ -14,7 +14,8 @@ import {
   Info,
 } from "lucide-react";
 import { samples } from "../services/product/intelligence";
-import { benchmark } from "../services/product/pricing";
+import { analyse } from "../services/product/intelligence";
+import { Overview, Profile, Downloads } from "./Insights";
 import Artwork from "./Artwork";
 
 const money = (n, d = 0) =>
@@ -72,7 +73,14 @@ function exportReport(p, price, b) {
   const csv = data
     .map((line) =>
       line
-        .map((v) => '"' + String(v ?? "").replaceAll('"', '""') + '"')
+        .map(
+          (v) =>
+            '"' +
+            String(v ?? "")
+              .replace(/^([=+@-])/, "'$1")
+              .replaceAll('"', '""') +
+            '"',
+        )
         .join(","),
     )
     .join("\r\n");
@@ -164,7 +172,9 @@ function Evidence({ b, p }) {
   );
 }
 function Chart({ b, p }) {
-  const [mode, setMode] = useState("rate");
+  const [mode, setMode] = useState(
+    b.rows.some((r) => r.rate) ? "rate" : "price",
+  );
   const isRate = mode === "rate";
   const rows = [
     {
@@ -174,7 +184,11 @@ function Chart({ b, p }) {
       rate: b.own,
       price: b.price,
     },
-    ...b.rows.filter((r) => !r.exclude),
+    ...b.rows.filter(
+      (r) =>
+        !r.exclude ||
+        (!isRate && ["Reference only", "Wider market"].includes(r.exclude)),
+    ),
   ]
     .filter((r) => r[mode])
     .sort((a, b) => a[mode] - b[mode]);
@@ -204,7 +218,7 @@ function Chart({ b, p }) {
             (p.unit === "g" ? "total weight" : "edible retail packs") +
             "."
           : "Pack totals reflect different sizes."}{" "}
-        {b.rows.some((r) => r.context)
+        {b.rows.some((r) => r.context || r.exclude)
           ? "Other formats are context only."
           : "Estimates stay outside the median."}
       </p>
@@ -227,7 +241,7 @@ function Chart({ b, p }) {
                   ? "Your selection"
                   : (r.estimate
                       ? "Estimate · "
-                      : r.context
+                      : r.context || r.exclude
                         ? "Context · "
                         : "") + r.name.split(" | ")[0]}
               </small>
@@ -249,7 +263,8 @@ function Chart({ b, p }) {
 export default function Products({ p, price, input, link }) {
   const [edit, setEdit] = useState(false);
   const [share, setShare] = useState("");
-  const b = { ...benchmark(p, price), price };
+  const a = analyse(p, price);
+  const b = { ...a.benchmark, price };
   const direction =
     b.delta == null
       ? "Insufficient data"
@@ -274,6 +289,7 @@ export default function Products({ p, price, input, link }) {
       <div className="between titlebar">
         <h1>Product intelligence</h1>
         <div className="controls noPrint">
+          <Downloads p={p} input={input} price={price} a={a} />
           <button onClick={shareLink}>
             {share === "Copied" ? <Check /> : <Link2 />}
             {share === "Copied" ? "Copied" : "Share"}
@@ -321,7 +337,12 @@ export default function Products({ p, price, input, link }) {
         <div className="heroCopy">
           <div className="kicker">
             <i />
-            {p.type} · {changed ? "Price scenario" : "Saved sample"}
+            {p.type} ·{" "}
+            {changed
+              ? "Price scenario"
+              : p.id === "custom"
+                ? "Your brief"
+                : "Saved sample"}
           </div>
           <h2>{p.title}</h2>
           <div className="figures">
@@ -417,6 +438,7 @@ export default function Products({ p, price, input, link }) {
           />
         </div>
       </section>
+      <Overview p={p} a={a} />
       <div className="split">
         <Chart p={p} b={b} />
         <aside className="panel reading">
@@ -440,7 +462,7 @@ export default function Products({ p, price, input, link }) {
                     .sort((x, y) => x.rate - y.rate)
                     .map((x) => money(x.rate, 2))
                     .join(", ")}
-                  . The two middle prices average {money(b.center, 2)}.
+                  . The median is {money(b.center, 2)}.
                 </p>
                 <p>
                   Percentage change = (your unit price ÷ peer median − 1) × 100.
@@ -463,16 +485,24 @@ export default function Products({ p, price, input, link }) {
           </p>
           <hr />
           <h3>What to do next</h3>
-          <p>{p.advice}</p>
+          <p>{a.next}</p>
+          {a.range && (
+            <p>
+              <strong>Peer price range at this size</strong>
+              <br />
+              {money(a.range[0])} – {money(a.range[1])}. Use as a test range
+              pending cost review.
+            </p>
+          )}
+          <small>Pricing confidence · {a.score}</small>
           <details>
             <summary>
               <Info /> Sources and limitations <ChevronDown />
             </summary>
             <p>{p.limit}</p>
             <p>
-              Original extraction covered {p.coverage.filled} of{" "}
-              {p.coverage.total} fields. Missing fields include{" "}
-              {p.coverage.missing.join(", ")}.
+              Profile covers {p.coverage.filled} of {p.coverage.total} tracked
+              fields.
             </p>
             {p.contents && (
               <ul>
@@ -487,6 +517,7 @@ export default function Products({ p, price, input, link }) {
           </details>
         </aside>
       </div>
+      <Profile p={p} a={a} />
       <Evidence b={b} p={p} />
       <a className="next" href="#leads/400051">
         Explore corporate gifting leads <ArrowRight />
