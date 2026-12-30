@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Github, RotateCcw, ArrowUpRight, ArrowRight } from "lucide-react";
-import Products from "./Products";
+import Studio from "./Studio";
 import Leads from "./Leads";
 import { areas } from "../services/leads/pipeline";
-import { products } from "./data/products";
+
 import "./style.css";
 const github = "https://github.com/YashPandit09/adlers-den-intelligence-suite";
 const tabs = [
@@ -156,12 +156,12 @@ function App() {
   const [path, query] = hash.slice(1).split("?");
   const [view = "product", slug] = path.split("/");
   const page = tabs.find((t) => t[0] === view) ?? tabs[0];
-  const p = products.find((x) => x.id === slug) ?? products[0];
+
   const area = Math.max(
     0,
     areas.findIndex((a) => a[0] === slug),
   );
-  const price = Number(new URLSearchParams(query).get("price"));
+
   useEffect(() => {
     const change = () => {
       route(location.hash);
@@ -172,7 +172,8 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      (page[0] === "product" ? p.title : page[1]) + " · Adler’s Den";
+      (document.querySelector(".heroCopy h2")?.textContent || page[1]) +
+      " · Adler’s Den";
   }, [hash]);
   useEffect(() => {
     if (notice) {
@@ -191,7 +192,7 @@ function App() {
           <nav>
             {tabs.map(([id, name]) => (
               <a
-                href={"#" + id}
+                href={id === "product" ? "#product/new" : "#" + id}
                 key={id}
                 aria-current={page[0] === id ? "page" : undefined}
               >
@@ -238,14 +239,7 @@ function App() {
         ) : page[0] === "story" ? (
           <Story />
         ) : (
-          <Products
-            p={p}
-            price={
-              p.price && Number.isInteger(price) && price >= 1 && price <= 99999
-                ? price
-                : p.price
-            }
-          />
+          <Studio slug={slug} query={query} />
         )}
       </main>
       <footer className="wrap between">

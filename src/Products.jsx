@@ -13,7 +13,7 @@ import {
   SlidersHorizontal,
   Info,
 } from "lucide-react";
-import { products } from "./data/products";
+import { samples } from "../services/product/intelligence";
 import { benchmark } from "../services/product/pricing";
 import Artwork from "./Artwork";
 
@@ -129,6 +129,9 @@ function Evidence({ b, p }) {
         <span>Per {p.unit}</span>
         <span>Benchmark</span>
       </div>
+      {!rows.length && (
+        <p>No comparable saved listings. Try another format or ingredient.</p>
+      )}
       {rows.map((r) => (
         <details key={r.id}>
           <summary className="gridrow">
@@ -205,6 +208,12 @@ function Chart({ b, p }) {
           ? "Other formats are context only."
           : "Estimates stay outside the median."}
       </p>
+      {!rows.length && (
+        <p>
+          Switch to pack prices for context. No verified unit prices are
+          available.
+        </p>
+      )}
       <div className="bars">
         {rows.map((r) => (
           <div
@@ -237,7 +246,7 @@ function Chart({ b, p }) {
   );
 }
 
-export default function Products({ p, price }) {
+export default function Products({ p, price, input, link }) {
   const [edit, setEdit] = useState(false);
   const [share, setShare] = useState("");
   const b = { ...benchmark(p, price), price };
@@ -282,8 +291,19 @@ export default function Products({ p, price }) {
         </div>
       </div>
       {share.length > 8 && <p role="status">{share}</p>}
+      <div className="toolsRow noPrint">
+        <a href="#product/new">
+          <Package />
+          New analysis
+        </a>
+        <a href="#product/concept">
+          <Sprout />
+          Plan a concept
+        </a>
+        <a href="#product/history">History</a>
+      </div>
       <div className="tabs noPrint" aria-label="Sample products">
-        {products.map((item, i) => {
+        {samples.slice(0, 3).map((item, i) => {
           const Icon = [Gift, Package, Sprout][i];
           return (
             <a
@@ -315,10 +335,16 @@ export default function Products({ p, price }) {
                   ? p.unit === "g"
                     ? "Weight"
                     : "Edible packs"
-                  : "Pack options"}
+                  : p.id === "rochers"
+                    ? "Pack options"
+                    : "Weight"}
               </small>
               <strong>
-                {p.size ? p.size + (p.unit === "g" ? " g" : "") : "65 / 100 g"}
+                {p.size
+                  ? p.size + (p.unit === "g" ? " g" : "")
+                  : p.id === "rochers"
+                    ? "65 / 100 g"
+                    : "Unknown"}
               </strong>
             </div>
             <div>
@@ -353,8 +379,7 @@ export default function Products({ p, price }) {
               className="controls pricing"
               onSubmit={(e) => {
                 e.preventDefault();
-                location.hash =
-                  "product/" + p.id + "?price=" + Number(e.target.price.value);
+                location.hash = link(Number(e.target.price.value));
                 setEdit(false);
               }}
             >
@@ -375,13 +400,21 @@ export default function Products({ p, price }) {
             </form>
           )}
           {changed && (
-            <a className="inline" href={"#product/" + p.id}>
+            <a className="inline" href={link()}>
               Restore saved price
             </a>
           )}
         </div>
         <div className="art">
-          <Artwork id={p.id} />
+          <Artwork
+            id={
+              p.unit === "item"
+                ? "diwali"
+                : ["guava", "rochers", "kunafa"].includes(p.id)
+                  ? "rochers"
+                  : "cardamom"
+            }
+          />
         </div>
       </section>
       <div className="split">
