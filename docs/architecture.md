@@ -4,9 +4,10 @@
 
 ```mermaid
 flowchart LR
-  A[Reviewed listings] --> B[Unit prices and median]
-  B --> C[Product report]
-  C --> D[Shareable scenario and CSV]
+  A[Saved product or concept brief] --> B[Composition and catalogue matching]
+  B --> J[Unit prices and median]
+  J --> C[Product report]
+  C --> D[History, shareable scenarios, PDF, CSV and JSON]
   E[Saved Mumbai searches] --> F[Select companies and eligible roles]
   F --> G[Edit predefined or sample AI draft]
   G --> H[Review and simulation]
@@ -15,6 +16,12 @@ flowchart LR
 ```
 
 Only the React build in `dist/` goes to Pages. The app reads local snapshots and uses fragment routes for refreshable scenarios. It holds outreach activity in React memory. Reloading or resetting clears the session. No service account, delivery transport, webhook or remote database is mounted. External source links open only when a visitor follows them.
+
+The [product engine](../services/product/intelligence.js) combines the three original saved samples with archived catalogue records and examples from the Part A handover. The Chilli Guava and Orange Barks amounts are archived listing values without verified weights. The Christmas item count comes from the handover. The coffee and kunafa concept prices and weights are illustrative. The original model ratings belong only to the Diwali, rochers and cardamom samples.
+
+For new briefs the demo recognises common formats, ingredients, occasions, whole-number rupee prices and weights. It ranks saved titles by shared terms and category. Search coverage reflects listing count, with high coverage at four and medium at two. Pricing requires two comparable unit rates. A peer range scales the lowest and highest qualifying rates to the selected size. A single-bar comparison can span different recipes. Insights are editorial examples and local rules. No provider call takes place during the progress display.
+
+History records up to 20 distinct product scenarios in local storage. URL fragments include concept inputs. Clearing the in-app list leaves browser navigation history intact. JSON import rebuilds a suite report using its inputs and local evidence. The PDF is a paginated visual snapshot. Use CSV or JSON for machine-readable data.
 
 The [directory](../services/leads/directory.js) lists five companies per saved search and links to public location references. The original service searched by Indian PIN or business complex and returned up to three contacts per lookup. The demo shows two to five simulated contacts per company. ICICI Bank, JSW Group and Kotak Mahindra Bank have three, two and five respectively for a repeatable walkthrough. Other counts and roles are sampled on page load. Tiers, provider labels, contact history and role inboxes are simulated.
 
