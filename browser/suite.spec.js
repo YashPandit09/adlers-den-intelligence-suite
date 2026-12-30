@@ -138,7 +138,18 @@ for (const width of [360, 640, 820, 1280]) {
       await page.goto("./#" + route);
       await expect(page.locator("h1")).toBeVisible();
       if (route === "leads") {
+        await expect(page.locator(".companyRow")).toHaveCount(5);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
         await page.getByText("View contacts").first().click();
+        await expect(page.locator(".person").first()).toHaveCSS(
+          "display",
+          "grid",
+        );
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
         await page.getByLabel("Head of HR at ICICI Bank").check();
         await page.getByText("Review drafts (1)").click();
       }
