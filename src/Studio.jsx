@@ -51,7 +51,10 @@ function report(slug, query) {
   if (!p) throw Error("This saved product is unavailable.");
   const value = Number(args.get("price"));
   const price =
-    p.price && Number.isInteger(value) && value >= 1 && value <= 99999
+    (p.price || p.id === "custom") &&
+    Number.isInteger(value) &&
+    value >= 1 &&
+    value <= 99999
       ? value
       : p.price;
   return { p, price, input };

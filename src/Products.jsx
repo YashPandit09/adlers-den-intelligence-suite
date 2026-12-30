@@ -376,7 +376,7 @@ export default function Products({ p, price, input, link }) {
             </div>
           </div>
           <div className="heroActions">
-            {p.price && (
+            {(p.price || p.id === "custom") && (
               <button
                 className="primary"
                 onClick={() => setEdit(!edit)}
@@ -412,7 +412,7 @@ export default function Products({ p, price, input, link }) {
                   autoFocus
                   name="price"
                   type="number"
-                  defaultValue={price}
+                  defaultValue={price ?? ""}
                   min="1"
                   max="99999"
                   step="1"

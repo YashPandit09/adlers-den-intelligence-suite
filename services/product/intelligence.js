@@ -154,64 +154,78 @@ function match(profile, title, hamper) {
         "into",
       ].includes(w),
   );
-  return allRows
-    .map((r) => {
-      const n = r.name.toLowerCase();
-      const relevant = hamper
-        ? /hamper|gift box|gift pack|gifting/.test(n)
-        : snack
-          ? /dried fruit|dry fruit|guava/.test(n)
-          : !/hamper|dried fruit|dry fruit|gifting/.test(n);
-      const hits = terms.filter((t) => n.includes(t.replace(/s$/, "")));
-      const format = /\bbars?\b/.test(text) && /\bbars?\b/.test(n);
-      const single = format && /^bars?$/i.test(profile.Format) && r.singleGrams;
-      const festival = /diwali|christmas/.exec(text)?.[0];
-      const mismatch =
-        festival && /diwali|christmas/.test(n) && !n.includes(festival);
-      return {
-        r,
-        hits,
-        single,
-        score:
-          relevant && !mismatch
-            ? hits.length * 2 +
-              Number(hamper || snack || format) +
-              (single ? 0.5 : 0)
-            : 0,
-      };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 8)
-    .map(({ r, hits, single }, id) =>
-      single
-        ? {
-            id,
-            brand: r.brand,
-            name: r.name,
-            url: r.url,
-            price: r.price,
-            size: single,
-            basis: "Single bar weight from the archived title. Recipes differ.",
-          }
-        : {
-            id,
-            name: r.name,
-            brand: r.brand,
-            url: r.url,
-            price: r.price,
-            exclude: !r.price
-              ? "Price unavailable"
-              : hits.length
-                ? "Reference only"
-                : "Wider market",
-            basis:
-              (hits.length
-                ? "Shared terms — " + hits.join(", ")
-                : "Broader category reference") +
-              ". Pack equivalence has not been verified.",
-          },
-    );
+  return (
+    allRows
+      .map((r) => {
+        const n = r.name.toLowerCase();
+        const relevant = hamper
+          ? /hamper|gift box|gift pack|gifting/.test(n)
+          : snack
+            ? /dried fruit|dry fruit|guava/.test(n)
+            : !/hamper|dried fruit|dry fruit|gifting/.test(n);
+        const hits = terms.filter((t) => n.includes(t.replace(/s$/, "")));
+        const format = /\bbars?\b/.test(text) && /\bbars?\b/.test(n);
+        const single =
+          format && /^bars?$/i.test(profile.Format) && r.singleGrams;
+        const festival = /diwali|christmas|rakhi|valentine|easter|holi/.exec(
+          text,
+        )?.[0];
+        const mismatch =
+          festival &&
+          /diwali|christmas|rakhi|valentine|easter|holi/.test(n) &&
+          !n.includes(festival);
+        return {
+          r,
+          hits,
+          single,
+          score:
+            relevant && !mismatch
+              ? hits.length * 2 +
+                Number(hamper || snack || format) +
+                (single ? 0.5 : 0)
+              : 0,
+        };
+      })
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      // Reserve room for verified single bars even if many flavour matches outrank them.
+      .filter(
+        (entry, i, ranked) =>
+          entry.single ||
+          i < 8 - ranked.slice(i + 1).filter((x) => x.single).length,
+      )
+      .slice(0, 8)
+      .map(({ r, hits, single }, id) =>
+        single
+          ? {
+              id,
+              brand: r.brand,
+              name: r.name,
+              url: r.url,
+              price: r.price,
+              size: single,
+              basis:
+                "Single bar weight from the archived title. Recipes differ.",
+            }
+          : {
+              id,
+              name: r.name,
+              brand: r.brand,
+              url: r.url,
+              price: r.price,
+              exclude: !r.price
+                ? "Price unavailable"
+                : hits.length
+                  ? "Reference only"
+                  : "Wider market",
+              basis:
+                (hits.length
+                  ? "Shared terms — " + hits.join(", ")
+                  : "Broader category reference") +
+                ". Pack equivalence has not been verified.",
+            },
+      )
+  );
 }
 function assemble(input) {
   const { id, title, type, price, size, source, profile } = input;
@@ -316,6 +330,11 @@ export function concept(raw) {
   );
   if (title.length < 3 || (brief && brief.length < 12))
     throw Error("Describe your product, including its format or ingredients.");
+  if (
+    brief &&
+    /(?:₹|INR|Rs\.?)\s*\d[\d,]*\.\d|\d\.\d+\s*(?:g\b|grams?\b|%)/i.test(brief)
+  )
+    throw Error("Use whole rupees, grams and cocoa percentages in your brief.");
   const hamper = brief && /hamper|gift basket|gift box/i.test(brief);
   const price = value("price", /(?:₹|INR|Rs\.?)\s*([\d,]+\d|\d)/i, 99999);
   if (!brief && !price) throw Error("Enter a target price.");
@@ -376,7 +395,7 @@ export function analyse(p, price = p.price) {
   const b = benchmark(p, price);
   const rates = b.peers.map((r) => r.rate);
   const range =
-    rates.length >= 2
+    p.size && rates.length >= 2
       ? [
           Math.round(Math.min(...rates) * p.size),
           Math.round(Math.max(...rates) * p.size),

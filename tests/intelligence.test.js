@@ -21,6 +21,17 @@ test("archived products have verified URLs and separate scenarios", () => {
   );
   assert.equal(analyse(samples[1]).range, null);
 });
+test("price ranges require a pack size and retain single bars alongside flavour matches", () => {
+  const light = concept({ brief: "Sea salt chocolate bar at ₹320" });
+  assert.equal(analyse(light).range, null);
+  const full = concept({
+    brief:
+      "Sea salt dark chocolate bar with roasted almonds, cardamom and orange, 65g at ₹320",
+  });
+  assert.deepEqual(analyse(full).range, [260, 268]);
+  assert.ok(full.rows.length <= 8);
+  assert.throws(() => concept({ brief: "Sea salt bar with 70.5g at ₹320" }));
+});
 test("concept routes, validated inputs and cautious matches", () => {
   const p = concept({
     brief: "Christmas hamper with 10 items, ₹3,500 and almonds",
