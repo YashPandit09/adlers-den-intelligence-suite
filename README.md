@@ -14,7 +14,7 @@ The demo needs no sign-in or keys. Prices come from saved listings. The lead dem
 
 1. [Open the Diwali hamper](https://yashpandit09.github.io/adlers-den-intelligence-suite/#product/diwali). Choose **Check the math**. The tag and tray are excluded from the edible pack count.
 2. Select **Test a price** and enter ₹7,200. The result moves from 24.1% below the peer median to 12.7% above it. Share the scenario, export the CSV or print the report.
-3. [Find companies in Bandra Kurla Complex](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads/400051). Select ICICI Bank and JSW Group, then choose **Find contacts**. Select an HR lead and an operations lead.
+3. [Find companies in Bandra Kurla Complex](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads/400051). Select ICICI Bank and JSW Group, then choose **Find contacts**. Compare the confidence scores. Select the HR and operations leads at ICICI Bank to see how the lower score flags a role for verification.
 4. Choose **Review drafts**. Compare the predefined introduction with the sample AI draft. Edit and approve each message, simulate the batch, then return to contacts to see the 90-day cooldown for those recipients.
 
 [![Five Bandra Kurla Complex companies with location sources and filters](docs/leads.png)](https://yashpandit09.github.io/adlers-den-intelligence-suite/#leads)

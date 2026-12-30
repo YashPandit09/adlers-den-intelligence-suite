@@ -16,7 +16,11 @@ flowchart LR
 
 Only the React build in `dist/` goes to Pages. The app reads local snapshots and uses fragment routes for refreshable scenarios. It holds outreach activity in React memory. Reloading or resetting clears the session. No service account, delivery transport, webhook or remote database is mounted. External source links open only when a visitor follows them.
 
-The [directory](../services/leads/directory.js) lists five companies per saved search and links to public location references. The original service searched by Indian PIN or business complex and returned up to three contacts per lookup. The demo shows three priority roles and two extra examples for each company. Its tiers, provider labels, contact history and role inboxes are simulated. The predefined examples illustrate role-based templates. The AI examples are prewritten. Editing either draft or changing versions clears the approval for that recipient.
+The [directory](../services/leads/directory.js) lists five companies per saved search and links to public location references. The original service searched by Indian PIN or business complex and returned up to three contacts per lookup. The demo shows two to five simulated contacts per company. ICICI Bank, JSW Group and Kotak Mahindra Bank have three, two and five respectively for a repeatable walkthrough. Other counts and roles are sampled on page load. Tiers, provider labels, contact history and role inboxes are simulated.
+
+The [original scoring rules](../services/leads/contacts.py) assigned 85% to Apollo matches and accepted Hunter scores of at least 50%. The demo gives Hunter examples random scores from 50% to 98%, keeping one ICICI Bank example below 70% for review. A score indicates match confidence. A sales rep should confirm the person's current role separately.
+
+The predefined examples illustrate role-based templates. The AI examples are prewritten. Editing either draft or changing versions clears the approval for that recipient.
 
 ## Internship systems
 

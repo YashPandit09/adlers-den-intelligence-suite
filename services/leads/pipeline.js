@@ -45,23 +45,59 @@ const roles = [
     "Could we share a few ideas for following up with clients after an event?",
   ],
 ];
-export const companies = directory.flatMap((rows, area) =>
-  rows.map(([name, industry, source], index) => {
+// Sample once per page load so filtering, approval and cooldowns share the same records.
+const randomInt = (min, max) =>
+  min + Math.floor(Math.random() * (max - min + 1));
+function sample(items, count) {
+  const pool = [...items];
+  return Array.from(
+    { length: count },
+    () => pool.splice(randomInt(0, pool.length - 1), 1)[0],
+  );
+}
+const walkthrough = new Map([
+  ["ICICI Bank", ["hr", "operations", "procurement"]],
+  ["JSW Group", ["hr", "ceo"]],
+  ["Kotak Mahindra Bank", roles.map(([, inbox]) => inbox)],
+]);
+export const companies = directory.flatMap((rows, area) => {
+  const counts = sample([2, 3, 4, 5, randomInt(2, 5)], rows.length);
+  return rows.map(([name, industry, source], index) => {
     const id = area * 5 + index;
-    const contacts = roles.map(([role, inbox, theme, focus, question], i) => ({
-      id: id + "-" + inbox,
-      companyId: id,
-      company: name,
-      role,
-      theme,
-      focus,
-      question,
-      email: inbox + "@company" + (id + 1) + ".example",
-      prior: index === 2 && i === 1,
-      optOut: index === 3 && i === 2,
-      extra: i >= 3,
-      provider: index === 1 ? "Hunter fallback" : "Apollo",
-    }));
+    const inboxes =
+      walkthrough.get(name) ??
+      sample(
+        roles.map(([, inbox]) => inbox),
+        counts[index],
+      );
+    const matched = roles.filter(([, inbox]) => inboxes.includes(inbox));
+    const apollo =
+      matched.length <= 3 &&
+      name !== "ICICI Bank" &&
+      (name === "JSW Group" || Math.random() < 0.5);
+    // V2 assigned Apollo matches 85. Hunter passed through scores of 50 or higher.
+    // Keep a lower-confidence example available during the ICICI walkthrough.
+    function score(inbox) {
+      if (apollo) return 85;
+      if (name !== "ICICI Bank") return randomInt(50, 98);
+      return inbox === "operations" ? randomInt(50, 69) : randomInt(70, 98);
+    }
+    const contacts = matched.map(
+      ([role, inbox, theme, focus, question], i) => ({
+        id: id + "-" + inbox,
+        companyId: id,
+        company: name,
+        role,
+        theme,
+        focus,
+        question,
+        email: inbox + "@company" + (id + 1) + ".example",
+        prior: index === 3 && i === 1,
+        optOut: index === 4 && i === 0,
+        provider: apollo ? "Apollo" : "Hunter fallback",
+        confidence: score(inbox),
+      }),
+    );
     return {
       id,
       area,
@@ -71,8 +107,8 @@ export const companies = directory.flatMap((rows, area) =>
       contacts,
       tier: index % 3 === 1 ? "B" : "A",
     };
-  }),
-);
+  });
+});
 export const contacts = companies.flatMap((c) => c.contacts);
 export function status(c, log, now = Date.now()) {
   if (!c?.email?.endsWith(".example")) return "Unavailable";

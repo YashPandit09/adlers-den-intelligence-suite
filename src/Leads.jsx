@@ -234,6 +234,15 @@ function Discovery({ area, chosen, choose, next, complex }) {
     </>
   );
 }
+function Confidence({ contact }) {
+  const check = contact.confidence < 70;
+  return (
+    <span className={"confidence" + (check ? " caution" : "")}>
+      <strong>{contact.confidence}%</strong> confidence
+      {check && <small>Verify current role</small>}
+    </span>
+  );
+}
 function People({ group, ids, select, log, next }) {
   const [query, search] = useState("");
   const available = group
@@ -259,9 +268,22 @@ function People({ group, ids, select, log, next }) {
           />
         </div>
         <p>
-          Each company shows three priority contacts and two additional sample
-          roles. All job titles, inboxes and lookup results are simulated.
+          Scores reflect confidence in a contact match. Verify the current role
+          before outreach, especially below 70%.
         </p>
+        <details className="scoreGuide">
+          <summary>How to read the scores</summary>
+          <p>
+            In the original tool, Apollo matches received 85%. Hunter supplied
+            its own scores, and the tool kept results at 50% or above. Even a
+            high score can belong to someone who has changed jobs.
+          </p>
+          <p>
+            These sample roles, inboxes and scores are simulated. The original
+            lookup returned up to three contacts at a time. This demo shows up
+            to five per company.
+          </p>
+        </details>
         <div className="between batch">
           <label>
             <input
@@ -287,7 +309,12 @@ function People({ group, ids, select, log, next }) {
           if (!people.length) return null;
           return (
             <div className="people" key={c.id}>
-              <h3>{c.name}</h3>
+              <h3>
+                {c.name}{" "}
+                <span>
+                  {people.length} {people.length === 1 ? "contact" : "contacts"}
+                </span>
+              </h3>
               {people.map((person) => {
                 const state = status(person, log);
                 const ok = state === "Eligible";
@@ -309,11 +336,8 @@ function People({ group, ids, select, log, next }) {
                       <strong>{person.role}</strong>
                       <small>{person.email}</small>
                     </span>
-                    <span>
-                      {person.extra
-                        ? "Additional role"
-                        : "Priority · " + person.provider}
-                    </span>
+                    <span className="provider">{person.provider}</span>
+                    <Confidence contact={person} />
                     <span className={"status " + (ok ? "yes" : "")}>
                       {state}
                     </span>
@@ -377,6 +401,7 @@ function Composer({ people, copies, save, send }) {
         <p>
           {c.role} · {c.email}
         </p>
+        <Confidence contact={c} />
         <div className="choices">
           {[
             ["template", "Predefined template", FileText],
@@ -518,7 +543,7 @@ export default function Leads({ area, log, setLog, complex }) {
           >
             {title}{" "}
             {i === 1
-              ? group.length * 5
+              ? group.reduce((sum, company) => sum + company.contacts.length, 0)
               : i === 2
                 ? ids.length
                 : i === 3

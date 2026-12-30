@@ -69,7 +69,7 @@ test("multiple contacts, independent versions and reviewed sends", async ({
   await page.getByRole("checkbox", { name: "ICICI Bank" }).check();
   await page.getByRole("checkbox", { name: "JSW Group" }).check();
   await page.getByText("Find contacts (2)").click();
-  await expect(page.locator(".person")).toHaveCount(10);
+  await expect(page.locator(".person")).toHaveCount(5);
   await expect(page.getByText("Gift selection")).toHaveCount(0);
   await page.getByLabel("Head of HR at ICICI Bank").check();
   await page.getByLabel("Chief Executive Officer at JSW Group").check();
@@ -98,6 +98,33 @@ test("multiple contacts, independent versions and reviewed sends", async ({
   await expect(
     page.getByLabel("Head of Operations at ICICI Bank"),
   ).toBeEnabled();
+});
+test("company totals and confidence follow each contact through review", async ({
+  page,
+}) => {
+  await page.goto("./#leads/400051");
+  for (const name of ["ICICI Bank", "JSW Group", "Kotak Mahindra Bank"]) {
+    await page.getByRole("checkbox", { name, exact: true }).check();
+  }
+  await page.getByText("Find contacts (3)").click();
+  await expect(page.getByText("Contacts 10", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Select all eligible (10)")).toBeVisible();
+  const groups = page.locator(".people");
+  for (const [i, n] of [3, 2, 5].entries()) {
+    await expect(groups.nth(i).locator(".confidence")).toHaveCount(n);
+  }
+  const row = page
+    .locator(".person")
+    .filter({ has: page.getByLabel("Head of Operations at ICICI Bank") });
+  const score = await row.locator(".confidence strong").innerText();
+  expect(score).toMatch(/^[56]\d%$/);
+  await expect(row).toContainText("Verify current role");
+  await page.getByLabel("Filter roles").fill("operations");
+  await row.locator("input").check();
+  await page.getByText("Review drafts (1)").click();
+  await expect(page.locator(".editor .confidence")).toContainText(score);
+  await page.getByText("Contacts 10", { exact: true }).click();
+  await expect(row.locator(".confidence strong")).toHaveText(score);
 });
 test("search by business complex and PIN, handle no results and respect exclusions", async ({
   page,

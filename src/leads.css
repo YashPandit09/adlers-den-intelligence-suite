@@ -102,7 +102,44 @@
 }
 .leadFlow label.person {
   display: grid;
-  grid-template-columns: 24px 1.5fr 1fr 105px;
+  grid-template-columns: 24px 1.5fr 1fr 1fr 105px;
+}
+.people h3 span {
+  margin-left: 8px;
+  color: var(--muted);
+  font: 400 0.95rem var(--sans, sans-serif);
+  white-space: nowrap;
+}
+.confidence {
+  display: inline-block;
+  color: #12644e;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+.confidence.caution,
+.confidence.caution small {
+  color: #904806;
+}
+.confidence small {
+  display: block;
+  font-size: 0.85rem;
+}
+.editor > .confidence {
+  margin-bottom: 12px;
+}
+.editor > .confidence small {
+  display: inline;
+  margin-left: 10px;
+}
+.leadFlow details.scoreGuide {
+  border: none;
+  padding: 0;
+  color: var(--muted);
+}
+.leadFlow .scoreGuide summary {
+  width: fit-content;
+  color: var(--accent);
+  font-weight: 600;
 }
 .person > span {
   overflow-wrap: anywhere;
@@ -185,9 +222,20 @@
   .leadFlow label.person {
     grid-template-columns: 20px minmax(0, 1fr) auto;
   }
-  .person > span:nth-of-type(2) {
+  .person .provider,
+  .person .confidence {
     grid-column: 2/4;
     font-size: 0.91rem;
+  }
+  .person .confidence {
+    grid-row: 2;
+  }
+  .person .provider {
+    grid-row: 3;
+    color: var(--muted);
+  }
+  .person {
+    row-gap: 4px;
   }
   .person .status {
     grid-column: 3;

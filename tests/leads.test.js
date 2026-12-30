@@ -13,15 +13,29 @@ import {
 } from "../services/leads/pipeline.js";
 const c = contacts[0],
   copy = draft(c);
-test("real source for each company, five synthetic role inboxes only", () => {
+test("real source for each company, varied role counts and simulated scores", () => {
   for (const [i] of areas.entries())
     assert.equal(companies.filter((c) => c.area === i).length, 5);
   for (const firm of companies) {
     assert.ok(firm.source.startsWith("https://"));
-    assert.equal(firm.contacts.filter((x) => !x.extra).length, 3);
-    assert.equal(new Set(firm.contacts.map((c) => c.role)).size, 5);
+    const n = firm.contacts.length;
+    assert.ok(n >= 2 && n <= 5);
+    assert.equal(new Set(firm.contacts.map((c) => c.role)).size, n);
+    for (const person of firm.contacts) {
+      assert.ok(Number.isInteger(person.confidence));
+      if (person.provider === "Apollo") assert.equal(person.confidence, 85);
+      else assert.ok(person.confidence >= 50 && person.confidence <= 100);
+    }
   }
-  assert.equal(new Set(contacts.map((c) => c.email)).size, 125);
+  assert.deepEqual(
+    companies
+      .slice(0, 3)
+      .map(
+        (f) => f.contacts.filter((c) => status(c, []) === "Eligible").length,
+      ),
+    [3, 2, 5],
+  );
+  assert.equal(new Set(contacts.map((c) => c.email)).size, contacts.length);
   assert.ok(contacts.every((c) => c.email.endsWith(".example")));
   assert.equal(tier("", 5), "C");
 });
@@ -34,7 +48,11 @@ test("role-specific introductions include two distinct drafts", () => {
   }
 });
 test("reject unknown or suppressed recipients and unreviewed or duplicated batches", () => {
-  for (const id of [99, contacts[11].id, contacts[17].id])
+  for (const id of [
+    99,
+    contacts.find((c) => c.prior).id,
+    contacts.find((c) => c.optOut).id,
+  ])
     assert.deepEqual(simulate([], id, copy), []);
   const message = { id: c.id, ...copy, reviewed: true };
   for (const item of [
