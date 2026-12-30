@@ -112,8 +112,10 @@ function Story() {
           </p>
           <p>
             The team could search by PIN code or business complex across India,
-            then select companies for decision-maker lookup. Of 132 companies
-            reviewed in the discovery test, 124 were relevant.
+            then select companies and choose which decision-makers to contact.
+            For each recipient, the team could edit a predefined template or an
+            AI-generated introduction before sending. Of 132 companies reviewed
+            in the discovery test, 124 were relevant.
           </p>
           <p>
             In a separate 25-company sample, Apollo found qualifying contacts
@@ -132,8 +134,8 @@ function Story() {
           <a href="https://github.com/YashPandit09">@YashPandit09</a>. Adler’s
           Den provided the business context and the original team retains its
           deployments. This later edition uses edited catalogue snapshots, local
-          calculations and fictional prospects. It never calls a live model or
-          sends mail.
+          calculations and simulated contacts at real companies. It never calls
+          a live model or sends mail.
         </p>
         <p>
           Historical results come from the internship report. Live timings and
@@ -227,7 +229,12 @@ function App() {
       <main className="wrap" key={hash + ":" + key}>
         {!path && <Impact />}
         {page[0] === "leads" ? (
-          <Leads area={area} log={log} setLog={setLog} />
+          <Leads
+            area={area}
+            log={log}
+            setLog={setLog}
+            complex={new URLSearchParams(query).get("by") === "complex"}
+          />
         ) : page[0] === "story" ? (
           <Story />
         ) : (
@@ -251,3 +258,5 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(<App />);
+
+import "./leads.css";

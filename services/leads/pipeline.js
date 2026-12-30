@@ -1,103 +1,139 @@
-// Browser-only analogue of the internship's domain, tier and outreach checks.
-// No transport, external storage, or arbitrary address can be supplied here.
-export const areas = [
-  ["400051", "Bandra Kurla Complex"],
-  ["400013", "Lower Parel"],
-  ["400076", "Powai"],
-  ["400063", "Goregaon East"],
-];
-const buyers = [
-  ["Ananya Deshpande", "Head of Human Resources", "onboarding gifts"],
-  ["Rohit Kulkarni", "Marketing Director", "client appreciation boxes"],
-  ["Meera Pillai", "Facilities Manager", "team celebrations"],
-  ["Kabir Sethi", "VP, People & Culture", "employee milestones"],
-  ["Ishita Rao", "Brand Manager", "branded event gifts"],
-  ["Devansh Bhatt", "Procurement Lead", "festive gifting"],
-];
-const firms = [
-  ["Northwind Analytics", "Technology"],
-  ["Harbourline Logistics", "Logistics"],
-  ["Saffron Peak Consulting", "Consulting"],
-  ["Bluewave Fintech", "Finance"],
-  ["Marigold Events", "Events"],
-  ["Crestview Realty", "Real estate"],
-  ["Indigo Ledger Advisory", "Finance"],
-  ["Tidewater Insurance", "Insurance"],
-  ["Cobalt Cloud Systems", "Technology"],
-  ["Rosewood Hospitality", "Hospitality"],
-  ["Lotus Grid Technologies", "Technology"],
-  ["Monsoon Media Works", "Media"],
-  ["Quillstone Legal", "Legal"],
-  ["Banyan Health Partners", "Healthcare"],
-  ["Copperleaf Retail", "Retail"],
-  ["Arcadia Software Labs", "Technology"],
-  ["Silverline Wealth Advisors", "Finance"],
-  ["Kestrel Events", "Events"],
-  ["Peregrine Supply Chain", "Logistics"],
-  ["Opaline Interiors", "Interiors"],
-];
+import { areas, directory } from "./directory.js";
+export { areas };
+export const cooldown = 90 * 86400000;
 export function tier(domain, rating) {
   if (!domain?.trim() || /\b(wixsite|blogspot|business\.site)\b/i.test(domain))
     return "C";
   return rating >= 4 ? "A" : "B";
 }
-export const companies = firms.map(([name, industry], i) => {
-  const slot = i % 5;
-  const rating = [4.7, 3.9, 4.4, 4.2, 4.5][slot];
-  const domain =
-    slot === 4 ? "" : name.toLowerCase().replaceAll(" ", "") + ".example";
-  const [person, role, occasion] = buyers[i % buyers.length];
-  const email = domain
-    ? person.split(" ")[0].toLowerCase() + "@" + domain
-    : null;
-  return {
-    id: i,
-    name,
-    industry,
-    rating,
-    domain,
-    email,
-    person,
-    role,
-    occasion,
-    area: Math.floor(i / 5),
-    tier: tier(domain, rating),
-    optOut: slot === 3,
-    prior: slot === 2,
-    provider: slot === 1 ? "Hunter fallback" : "Apollo",
-  };
-});
-export const cooldown = 90 * 86400000;
+// Only names, industries and location references describe real organizations.
+// The lead tiers, inboxes, history and job titles are synthetic examples.
+const roles = [
+  [
+    "Head of HR",
+    "hr",
+    "employee recognition",
+    "welcoming new hires and celebrating work anniversaries",
+    "Would a short conversation about recognizing employee milestones be useful?",
+  ],
+  [
+    "Head of Operations",
+    "operations",
+    "team events",
+    "coordinating delivery for teams across offices",
+    "When several locations share an event date, organizing deliveries can take time. Could we discuss how your team plans those occasions?",
+  ],
+  [
+    "Procurement Lead",
+    "procurement",
+    "vendor coordination",
+    "planning quantities, budgets and delivery dates",
+    "Would a single proposal with quantities and delivery windows help your vendor review?",
+  ],
+  [
+    "Chief Executive Officer",
+    "ceo",
+    "strategic partnerships",
+    "recognizing the clients and partners who support your business",
+    "Would you be open to exploring a personal way to thank key partners at the end of the year?",
+  ],
+  [
+    "Marketing Director",
+    "marketing",
+    "client engagement",
+    "planning branded experiences for client events",
+    "Could we share a few ideas for following up with clients after an event?",
+  ],
+];
+export const companies = directory.flatMap((rows, area) =>
+  rows.map(([name, industry, source], index) => {
+    const id = area * 5 + index;
+    const contacts = roles.map(([role, inbox, theme, focus, question], i) => ({
+      id: id + "-" + inbox,
+      companyId: id,
+      company: name,
+      role,
+      theme,
+      focus,
+      question,
+      email: inbox + "@company" + (id + 1) + ".example",
+      prior: index === 2 && i === 1,
+      optOut: index === 3 && i === 2,
+      extra: i >= 3,
+      provider: index === 1 ? "Hunter fallback" : "Apollo",
+    }));
+    return {
+      id,
+      area,
+      name,
+      industry,
+      source,
+      contacts,
+      tier: index % 3 === 1 ? "B" : "A",
+    };
+  }),
+);
+export const contacts = companies.flatMap((c) => c.contacts);
 export function status(c, log, now = Date.now()) {
-  if (!c.email || c.tier === "C") return "No domain";
+  if (!c?.email?.endsWith(".example")) return "Unavailable";
   if (c.optOut) return "Opted out";
   if (c.prior || log.some((e) => e.id === c.id && now - e.time < cooldown))
     return "Cooldown";
   return "Eligible";
 }
-export function draft(c, product) {
+export function draft(c, kind = "template") {
+  const sign = "\n\nWarm regards,\nThe Adler’s Den team";
+  if (kind === "ai")
+    return {
+      subject: "A conversation about " + c.theme + " at " + c.company,
+      body:
+        "Hello,\n\n" +
+        c.question +
+        "\n\nI’m reaching out from Adler’s Den in Mumbai. We work with corporate teams on personalized gifting, and I’d like to understand how " +
+        c.company +
+        " approaches " +
+        c.theme +
+        ".\n\nCould we connect for 15 minutes next week, or is there a colleague you would recommend?" +
+        sign,
+    };
   return {
-    subject: product + " for " + c.name,
+    subject: "Corporate gifting enquiry for " + c.company,
     body:
-      "Hi " +
-      c.person.split(" ")[0] +
-      ",\n\nWould you be interested in a chocolate selection for " +
-      c.occasion +
+      "Hello,\n\nI’m writing from Adler’s Den. We help companies with corporate gifting and " +
+      c.theme +
+      ".\n\nAs " +
+      c.role +
       " at " +
-      c.name +
-      "? We could prepare a proposal around the " +
-      product +
-      ", with a personal note for each recipient.\n\nWhat quantity and budget would work for your team?\n\nThe Adler’s Den team",
+      c.company +
+      ", would you be open to a brief conversation about " +
+      c.focus +
+      "?\n\nPlease let me know a convenient time for a 15-minute call." +
+      sign,
   };
 }
 export function simulate(log, id, copy, now = Date.now()) {
-  const c = companies.find((row) => row.id === id);
+  const c = contacts.find((c) => c.id === id);
   if (
-    !c ||
     status(c, log, now) !== "Eligible" ||
-    !copy.subject.trim() ||
-    !copy.body.trim()
+    !copy?.subject?.trim() ||
+    !copy?.body?.trim()
   )
     return log;
-  return [{ id, time: now, subject: copy.subject }, ...log];
+  return [
+    {
+      id,
+      company: c.company,
+      role: c.role,
+      time: now,
+      subject: copy.subject,
+      body: copy.body,
+      kind: copy.kind,
+    },
+    ...log,
+  ];
+}
+export function sendBatch(log, queue, now = Date.now()) {
+  if (!queue.length || queue.some((q) => !q.reviewed)) return log;
+  const next = queue.reduce((acc, q) => simulate(acc, q.id, q, now), log);
+  return next.length === log.length + queue.length ? next : log;
 }

@@ -1,0 +1,243 @@
+.leadFlow {
+  padding-bottom: 32px;
+}
+.stageNav,
+.locations {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.stageNav {
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 20px;
+}
+.stageNav button {
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 5px 0 10px;
+  font-size: 1.05rem;
+}
+.stageNav button[aria-current] {
+  border-color: var(--coral);
+  color: var(--ink);
+}
+.leadFlow .finder {
+  background: #fff0e4;
+  padding: 22px 26px;
+  border-color: #efd7c8;
+}
+.finder .controls {
+  width: 100%;
+}
+.finder .seg {
+  background: white;
+}
+.finder input {
+  flex: 1;
+  min-width: 160px;
+}
+.locations {
+  margin-top: 16px;
+  font-size: 0.91rem;
+  gap: 7px 17px;
+}
+.locations a[aria-current] {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.leadFlow .batch {
+  margin: 18px 0 8px;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  gap: 12px;
+}
+.companyRow,
+.person {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.companyRow {
+  grid-template-columns: 2.3fr 1.25fr 0.55fr 0.75fr 170px;
+}
+.companyRow label,
+.leadFlow label:has(input[type="checkbox"]),
+.choices b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.leadFlow label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+.leadFlow input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.companyRow:last-of-type {
+  margin-bottom: 16px;
+}
+.companyRow .inline {
+  font-size: 0.92rem;
+}
+.picked,
+.companyRow:hover,
+.person:hover,
+.compose button[aria-pressed="true"] {
+  background: #fff2e9;
+}
+.people h3 {
+  margin: 22px 0 8px;
+  font: 600 1.35rem var(--serif);
+}
+.leadFlow label.person {
+  display: grid;
+  grid-template-columns: 24px 1.5fr 1fr 105px;
+}
+.person .status {
+  justify-self: start;
+}
+.compose,
+.choices {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) 2.5fr;
+  gap: 20px;
+  align-items: start;
+}
+.compose aside button,
+.choices button {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  margin: 4px 0;
+  padding: 14px;
+}
+.compose button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.choices {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 8px;
+  align-items: stretch;
+}
+.choices button {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.choices span {
+  font-weight: 400;
+  color: var(--muted);
+}
+.editor > label {
+  display: grid;
+  gap: 5px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.editor input,
+.editor textarea {
+  width: 100%;
+  font-weight: 400;
+}
+.leadFlow details {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.leadFlow details summary {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.leadFlow p[role="status"] {
+  background: #e7f1ec;
+  color: #224937;
+}
+@media (max-width: 850px) {
+  .companyRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .companyRow label {
+    grid-column: 1/-1;
+  }
+  .compose {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .compose aside {
+    max-height: 260px;
+    overflow: auto;
+  }
+  .leadFlow label.person {
+    grid-template-columns: 20px 1fr auto;
+  }
+  .person > span:nth-of-type(2) {
+    grid-column: 2/4;
+    font-size: 0.91rem;
+  }
+  .person .status {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .leadFlow .controls {
+    display: flex;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .leadFlow .controls input {
+    width: 100%;
+  }
+}
+@media (max-width: 520px) {
+  .stageNav {
+    gap: 8px 13px;
+  }
+  .stageNav button {
+    font-size: 0.89rem;
+  }
+  .leadFlow .panel {
+    padding: 16px 13px;
+  }
+  .leadFlow .seg {
+    flex-wrap: wrap;
+  }
+  .companyRow,
+  .person {
+    padding: 14px 5px;
+  }
+  .companyRow button {
+    font-size: 0.88rem;
+    padding: 5px;
+  }
+  .locations {
+    gap: 9px 14px;
+  }
+  .locations svg {
+    display: none;
+  }
+  .choices {
+    grid-template-columns: 100%;
+    gap: 2px;
+  }
+  .person small {
+    font-size: 0.8rem;
+  }
+  .leadFlow .controls select {
+    width: 100%;
+  }
+  .leadFlow .batch button,
+  .finder .primary {
+    width: 100%;
+  }
+}

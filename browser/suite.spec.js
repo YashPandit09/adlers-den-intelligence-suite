@@ -61,28 +61,69 @@ test("inspect multipack and missing variant evidence by keyboard", async ({
   await expect(page.locator(".reading h2")).toHaveText("Insufficient data");
   await expect(page.getByText("Test a price")).toHaveCount(0);
 });
-test("review required, no outbound action, duplicate blocked across routes", async ({
+
+test("multiple contacts, independent versions and reviewed sends", async ({
   page,
 }) => {
   await page.goto("./#leads");
-  await page.getByText("Find sample contact").click();
-  const send = page.getByText("Simulate send", { exact: true });
-  await expect(send).toBeDisabled();
+  await page.getByRole("checkbox", { name: "ICICI Bank" }).check();
+  await page.getByRole("checkbox", { name: "JSW Group" }).check();
+  await page.getByText("Find contacts (2)").click();
+  await expect(page.locator(".person")).toHaveCount(10);
+  await expect(page.getByText("Gift selection")).toHaveCount(0);
+  await page.getByLabel("Head of HR at ICICI Bank").check();
+  await page.getByLabel("Chief Executive Officer at JSW Group").check();
+  await page.getByText("Review drafts (2)").click();
+  await page.getByLabel("Subject").fill("My revised introduction");
   await page.getByRole("checkbox").check();
-  await page.getByLabel("Subject").fill("Sample test");
-  await expect(send).toBeDisabled();
+  await page.getByText("AI-generated draft").click();
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByLabel("Message")).toHaveValue(/employee milestones/);
+  await page.getByText("Predefined template").click();
+  await expect(page.getByLabel("Subject")).toHaveValue(
+    "My revised introduction",
+  );
   await page.getByRole("checkbox").check();
-  await send.click();
-  await expect(page.getByText("Simulation recorded")).toBeVisible();
-  await page.getByText("Case study", { exact: true }).first().click();
-  await page.locator("nav").getByText("Lead intelligence").click();
-  await expect(page.getByText("Simulation recorded")).toBeVisible();
-  await page.getByText("Bluewave Fintech").click();
-  await expect(page.getByText(/Outreach is blocked/)).toBeVisible();
-  await page.getByLabel("Search company or sector").fill("none-available");
+  await page.getByText("Next unreviewed").click();
+  await page.getByText("AI-generated draft").click();
+  await page.getByRole("checkbox").check();
+  await page.getByLabel("Subject").fill("Partnerships");
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await page.getByRole("checkbox").check();
+  await page.getByText("Simulate send (2)").click();
+  await expect(page.getByRole("status")).toContainText("No email was sent");
+  await expect(page.locator(".leadFlow details")).toHaveCount(2);
+  await page.getByText("Back to contacts").click();
+  await expect(page.getByLabel("Head of HR at ICICI Bank")).toBeDisabled();
+  await expect(
+    page.getByLabel("Head of Operations at ICICI Bank"),
+  ).toBeEnabled();
+});
+test("search by business complex and PIN, handle no results and respect exclusions", async ({
+  page,
+}) => {
+  await page.goto("./#leads");
+  await page.getByLabel("Search location").fill("110001");
+  await page.getByText("Discover companies").click();
+  await expect(page.getByRole("alert")).toContainText("No saved example");
+  await expect(page.locator(".companyRow")).toHaveCount(0);
+  await page.getByText("Business complex / area").click();
+  await page.getByLabel("Search location").fill("Godrej One");
+  await page.getByText("Discover companies").click();
+  await expect(page.getByText("Godrej Consumer Products")).toBeVisible();
+  await expect(page.getByText("Business complex / area")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "PIN code", exact: true }).click();
+  await page.getByLabel("Search location").fill("400076");
+  await page.getByText("Discover companies").click();
+  await expect(page.getByText("CRISIL", { exact: true })).toBeVisible();
+  await page.getByLabel("Search company or sector").fill("unknown");
   await page.getByText("Clear search and filters").click();
-  await page.getByLabel("Area").selectOption("2");
-  await expect(page.getByText("Lotus Grid Technologies").first()).toBeVisible();
+  await page.getByLabel("Select all 5").check();
+  await page.getByText("Find contacts (5)").click();
+  await expect(page.locator(".person input:disabled")).toHaveCount(2);
 });
 for (const width of [360, 640, 820, 1280]) {
   test("reports and outreach fit " + width + "px", async ({ page }) => {
@@ -96,8 +137,11 @@ for (const width of [360, 640, 820, 1280]) {
     ]) {
       await page.goto("./#" + route);
       await expect(page.locator("h1")).toBeVisible();
-      if (route === "leads")
-        await page.getByText("Find sample contact").click();
+      if (route === "leads") {
+        await page.getByText("View contacts").first().click();
+        await page.getByLabel("Head of HR at ICICI Bank").check();
+        await page.getByText("Review drafts (1)").click();
+      }
       await page.evaluate(() => document.fonts.ready);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),

@@ -2,303 +2,581 @@ import React, { useState } from "react";
 import {
   ArrowRight,
   MapPin,
-  ShieldCheck,
   CheckCircle2,
   Send,
   Search,
-  ChevronRight,
+  ExternalLink,
+  Users,
+  FileText,
+  Sparkles,
 } from "lucide-react";
-import { products } from "./data/products";
 import {
   areas,
   companies,
+  contacts,
   status,
-  simulate,
   draft,
+  sendBatch,
 } from "../services/leads/pipeline";
-function Review({ company: c, log, setLog }) {
-  const [revealed, reveal] = useState(false);
-  const [product, setProduct] = useState(products[0].title);
-  const [copy, setCopy] = useState(draft(c, product));
-  const state = status(c, log);
-  const sent = log.some((e) => e.id === c.id);
-  const [reviewed, review] = useState(false);
-  return (
-    <aside className="panel review" tabIndex={-1}>
-      <div className="kicker">
-        <i />
-        Lead review
-      </div>
-      <h2>{c.name}</h2>
-      <p>
-        {c.domain || "Domain unavailable"} · {c.rating} / 5 rating
-      </p>
-      <div className="note">
-        <ShieldCheck />
-        <span>
-          Tier {c.tier} ·{" "}
-          {c.domain
-            ? c.rating >= 4
-              ? "Independent domain and rating of at least 4.0."
-              : "Independent domain with a rating under 4.0."
-            : "Contact lookup requires a company domain."}
-        </span>
-      </div>
-      {sent ? (
-        <div role="status">
-          <h3>
-            <CheckCircle2 /> Simulation recorded
-          </h3>
-          <p>
-            No message left this browser. A 90-day cooldown now prevents repeat
-            outreach.
-          </p>
-        </div>
-      ) : state !== "Eligible" ? (
-        <p>
-          {state === "Cooldown"
-            ? "A sample outreach already occurred within 90 days."
-            : state === "Opted out"
-              ? "This buyer opted out. Outreach is blocked."
-              : "No contact available for this company."}
-        </p>
-      ) : !revealed ? (
-        <>
-          <p>
-            Find a sample decision-maker, check the pitch and simulate outreach.
-          </p>
-          <button className="primary" onClick={() => reveal(true)}>
-            Find sample contact <ArrowRight />
-          </button>
-        </>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (reviewed) setLog((old) => simulate(old, c.id, copy));
-          }}
-        >
-          <h3>{c.person}</h3>
-          <p>
-            {c.role}
-            <br />
-            {c.email}
-            <br />
-            Simulated lookup · {c.provider}
-          </p>
-          <label>
-            Gift selection
-            <select
-              value={product}
-              onChange={(e) => {
-                setProduct(e.target.value);
-                setCopy(draft(c, e.target.value));
-                review(false);
-              }}
-            >
-              {products
-                .filter((p) => p.source)
-                .map((p) => (
-                  <option key={p.id}>{p.title}</option>
-                ))}
-            </select>
-          </label>
-          <label>
-            Subject
-            <input
-              value={copy.subject}
-              required
-              onChange={(e) => {
-                review(false);
-                setCopy({ ...copy, subject: e.target.value });
-              }}
-            />
-          </label>
-          <label>
-            Message
-            <textarea
-              value={copy.body}
-              rows="8"
-              required
-              onChange={(e) => {
-                review(false);
-                setCopy({ ...copy, body: e.target.value });
-              }}
-            />
-          </label>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={reviewed}
-              onChange={(e) => review(e.target.checked)}
-            />{" "}
-            I’ve reviewed this sample draft
-          </label>
-          <button
-            className="primary"
-            disabled={!reviewed || !copy.subject.trim() || !copy.body.trim()}
-          >
-            <Send />
-            Simulate send
-          </button>
-        </form>
-      )}
-    </aside>
-  );
-}
-export default function Leads({ area, log, setLog }) {
-  const [filter, setFilter] = useState("All tiers");
-  const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState(area * 5);
-  const matches = companies.filter((c) => c.area === area);
-  const visible = matches.filter(
+
+const toggle = (ids, id) =>
+  ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+const fresh = (c) => ({
+  kind: "template",
+  template: draft(c),
+  ai: draft(c, "ai"),
+  reviewed: false,
+});
+function Discovery({ area, chosen, choose, next, complex }) {
+  const [mode, modeSet] = useState(complex ? "complex" : "pin");
+  const [query, setQuery] = useState(areas[area][complex ? 1 : 0]);
+  const route = (pin) =>
+    "#leads/" + pin + (mode === "complex" ? "?by=complex" : "");
+  const [error, fail] = useState("");
+  const [term, search] = useState("");
+  const [industry, sector] = useState("");
+  const [filter, tier] = useState("");
+  const group = companies.filter((c) => c.area === area);
+  const visible = group.filter(
     (c) =>
-      (filter === "All tiers" || c.tier === filter) &&
+      (!filter || c.tier === filter) &&
+      (!industry || industry === c.industry) &&
       (c.name + " " + c.industry)
         .toLowerCase()
-        .includes(search.trim().toLowerCase()),
+        .includes(term.trim().toLowerCase()),
   );
-  const active = visible.find((c) => c.id === selected) ?? visible[0];
-  const events = log.filter((e) => companies[e.id].area === area);
+  function discover(e) {
+    e.preventDefault();
+    const key = query.toLowerCase().trim().replace(/[\s-]/g, "");
+    const index = areas.findIndex(([pin, name, alias]) =>
+      mode === "pin"
+        ? pin === key
+        : key.length >= 3 &&
+          [name, alias].some((s) =>
+            s.toLowerCase().replaceAll(" ", "").includes(key),
+          ),
+    );
+    if (index < 0) {
+      fail("No saved example for this search. Choose a Mumbai location below.");
+      return;
+    }
+    location.hash = route(areas[index][0]);
+    fail("");
+    search("");
+    sector("");
+    tier("");
+  }
+  const all = visible.length > 0 && visible.every((c) => chosen.includes(c.id));
   return (
     <>
-      <div className="titlebar">
-        <h1>Lead intelligence</h1>
-        <p>
-          Find a gifting prospect in Mumbai. All companies and contacts are
-          fictional. No email is sent.
-        </p>
-      </div>
-      <div className="controls toolbar">
-        <label>
-          <MapPin />
-          Area
-          <select
-            value={area}
-            onChange={(e) =>
-              (location.hash = "leads/" + areas[Number(e.target.value)][0])
-            }
-          >
-            {areas.map(([pin, name], i) => (
-              <option value={i} key={pin}>
-                {name} · {pin}
-              </option>
+      <section className="panel finder">
+        <form onSubmit={discover} className="controls">
+          <div className="seg">
+            {[
+              ["pin", "PIN code"],
+              ["complex", "Business complex / area"],
+            ].map(([k, v]) => (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={mode === k}
+                onClick={() => {
+                  modeSet(k);
+                  setQuery(areas[area][k === "pin" ? 0 : 1]);
+                  fail("");
+                }}
+              >
+                {v}
+              </button>
             ))}
-          </select>
-        </label>
-        <label>
-          <Search />
-          <input
-            type="search"
-            aria-label="Search company or sector"
-            placeholder="Company or sector"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        <select
-          aria-label="Filter by tier"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option>All tiers</option>
-          {["A", "B", "C"].map((t) => (
-            <option key={t} value={t}>
-              Tier {t}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="funnel">
-        {[
-          ["Companies", matches.length],
-          ["With domain", matches.filter((c) => c.domain).length],
-          [
-            "Eligible now",
-            matches.filter((c) => status(c, log) === "Eligible").length,
-          ],
-          ["Simulated sends", events.length],
-        ].map(([title, value]) => (
-          <div key={title}>
-            <small>{title}</small>
-            <strong>{value}</strong>
-            <span className="meter" aria-hidden="true">
-              <span style={{ width: (100 * value) / matches.length + "%" }} />
-            </span>
           </div>
-        ))}
-      </div>
-      <div className="split leads">
-        <section className="panel list">
-          <h2>Prospects</h2>
-          <p>
-            {visible.length} of {matches.length} in {areas[area][1]}
-          </p>
-          {visible.map((c) => (
-            <button
-              className="firm"
-              key={c.id}
-              aria-pressed={active === c}
+          <input
+            aria-label="Search location"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              mode === "pin" ? "Six-digit PIN" : "Try BKC or Godrej One"
+            }
+          />
+          <button className="primary">
+            <Search />
+            Discover companies
+          </button>
+        </form>
+        {error && <p role="alert">{error}</p>}
+        <div className="locations">
+          <MapPin />
+          {areas.map(([pin, name], idx) => (
+            <a
+              key={pin}
+              aria-current={idx === area ? "page" : undefined}
+              href={route(pin)}
               onClick={() => {
-                setSelected(c.id);
-                if (matchMedia("(max-width:820px)").matches)
-                  requestAnimationFrame(() => {
-                    const row = document.querySelector(".review");
-                    row?.focus({ preventScroll: true });
-                    row?.scrollIntoView();
-                  });
+                setQuery(mode === "pin" ? pin : name);
+                fail("");
               }}
             >
-              <b className="initial">{c.name[0]}</b>
-              <span>
-                <strong>{c.name}</strong>
-                <small>
-                  {c.industry} · Tier {c.tier}
-                </small>
-              </span>
-              <span
-                className={
-                  "status " + (status(c, log) === "Eligible" ? "yes" : "")
-                }
+              {name} · {pin}
+            </a>
+          ))}
+        </div>
+      </section>
+      {!error && (
+        <section className="panel">
+          <div className="between">
+            <h2>{areas[area][1]}</h2>
+            <div className="controls">
+              <input
+                aria-label="Search company or sector"
+                type="search"
+                placeholder="Company or sector"
+                value={term}
+                onChange={(e) => search(e.target.value)}
+              />
+              <select
+                aria-label="Industry"
+                value={industry}
+                onChange={(e) => sector(e.target.value)}
               >
-                {status(c, log)}
-              </span>
-              <ChevronRight />
+                <option value="">All industries</option>
+                {[...new Set(group.map((c) => c.industry))].map((i) => (
+                  <option key={i}>{i}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Lead tier"
+                value={filter}
+                onChange={(e) => tier(e.target.value)}
+              >
+                <option value="">All tiers</option>
+                <option value="A">Tier A</option>
+                <option value="B">Tier B</option>
+              </select>
+            </div>
+          </div>
+          <div className="between batch">
+            <label>
+              <input
+                type="checkbox"
+                checked={all}
+                disabled={!visible.length}
+                onChange={() =>
+                  choose(
+                    all
+                      ? chosen.filter((id) => !visible.some((c) => c.id === id))
+                      : [...new Set([...chosen, ...visible.map((c) => c.id)])],
+                  )
+                }
+              />{" "}
+              Select all {visible.length}
+            </label>
+            <button
+              className="primary"
+              disabled={!chosen.length}
+              onClick={next}
+            >
+              <Users />
+              Find contacts ({chosen.length}) <ArrowRight />
             </button>
+          </div>
+          {visible.map((c) => (
+            <div
+              key={c.id}
+              className={
+                "companyRow " + (chosen.includes(c.id) ? "picked" : "")
+              }
+            >
+              <label>
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(c.id)}
+                  onChange={() => choose(toggle(chosen, c.id))}
+                />
+                <strong>{c.name}</strong>
+              </label>
+              <span>{c.industry}</span>
+              <span>Tier {c.tier}</span>
+              <a
+                className="inline"
+                target="_blank"
+                rel="noreferrer"
+                href={c.source}
+                aria-label={"Location source for " + c.name}
+              >
+                Source <ExternalLink />
+              </a>
+              <button
+                onClick={() => {
+                  choose([c.id]);
+                  next();
+                }}
+              >
+                View contacts <ArrowRight />
+              </button>
+            </div>
           ))}
           {!visible.length && (
             <button
               onClick={() => {
-                setSearch("");
-                setFilter("All tiers");
+                search("");
+                sector("");
+                tier("");
               }}
             >
               Clear search and filters
             </button>
           )}
+          <small>
+            Tiers are simulated. Sources document a local presence only.
+          </small>
         </section>
-        {active ? (
-          <Review key={active.id} company={active} log={log} setLog={setLog} />
-        ) : (
-          <aside className="panel">
-            No results. Try another area or clear the filters.
-          </aside>
-        )}
-      </div>
+      )}
+    </>
+  );
+}
+function People({ group, ids, select, log, next }) {
+  const [query, search] = useState("");
+  const available = group
+    .flatMap((c) => c.contacts)
+    .filter((c) => status(c, log) === "Eligible");
+  const visible = (c) =>
+    (c.company + " " + c.role)
+      .toLowerCase()
+      .includes(query.toLowerCase().trim());
+  const shown = available.filter(visible);
+  const all = shown.length > 0 && shown.every((c) => ids.includes(c.id));
+  return (
+    <>
       <section className="panel">
-        <h2>Session activity</h2>
-        {log.length ? (
-          log.map((e) => (
-            <p key={e.time}>
-              {companies[e.id].name} · {e.subject} · Simulated
-            </p>
-          ))
-        ) : (
+        <div className="between">
+          <h2>Decision-makers</h2>
+          <input
+            aria-label="Filter roles"
+            placeholder="Company or role"
+            type="search"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+        </div>
+        <p>
+          Each company shows three priority contacts and two additional sample
+          roles. All job titles, inboxes and lookup results are simulated.
+        </p>
+        <div className="between batch">
+          <label>
+            <input
+              type="checkbox"
+              disabled={!shown.length}
+              checked={all}
+              onChange={() =>
+                select(
+                  all
+                    ? ids.filter((id) => !shown.some((c) => c.id === id))
+                    : [...new Set([...ids, ...shown.map((c) => c.id)])],
+                )
+              }
+            />{" "}
+            Select all eligible ({shown.length})
+          </label>
+          <button className="primary" disabled={!ids.length} onClick={next}>
+            Review drafts ({ids.length}) <ArrowRight />
+          </button>
+        </div>
+        {group.map((c) => {
+          const people = c.contacts.filter(visible);
+          if (!people.length) return null;
+          return (
+            <div className="people" key={c.id}>
+              <h3>{c.name}</h3>
+              {people.map((person) => {
+                const state = status(person, log);
+                const ok = state === "Eligible";
+                return (
+                  <label
+                    className={
+                      "person " + (ids.includes(person.id) ? "picked" : "")
+                    }
+                    key={person.id}
+                  >
+                    <input
+                      type="checkbox"
+                      aria-label={person.role + " at " + c.name}
+                      checked={ids.includes(person.id)}
+                      disabled={!ok}
+                      onChange={() => select(toggle(ids, person.id))}
+                    />
+                    <span>
+                      <strong>{person.role}</strong>
+                      <small>{person.email}</small>
+                    </span>
+                    <span>
+                      {person.extra
+                        ? "Additional role"
+                        : "Priority · " + person.provider}
+                    </span>
+                    <span className={"status " + (ok ? "yes" : "")}>
+                      {state}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          );
+        })}
+        {!group.some((c) => c.contacts.some(visible)) && (
           <p>
-            No simulated messages yet. Activity resets when you reload the page.
+            No matching roles.{" "}
+            <button onClick={() => search("")}>Clear filter</button>
           </p>
         )}
       </section>
     </>
+  );
+}
+function Composer({ people, copies, save, send }) {
+  const [index, setIndex] = useState(0);
+  const c = people[index];
+  const entry = copies[c.id] ?? fresh(c);
+  const { kind, reviewed } = entry;
+  const copy = entry[kind];
+  const edit = (updates) =>
+    save({ ...copies, [c.id]: { ...entry, reviewed: false, ...updates } });
+  const queue = people.map((p) => {
+    const record = copies[p.id] ?? fresh(p);
+    return {
+      ...record[record.kind],
+      id: p.id,
+      kind: record.kind,
+      reviewed: record.reviewed,
+    };
+  });
+  const done = queue.filter((q) => q.reviewed).length;
+  return (
+    <div className="compose">
+      <aside className="panel">
+        <h2>Recipients</h2>
+        <p>
+          {done} of {queue.length} reviewed
+        </p>
+        {people.map((p, i) => (
+          <button
+            key={p.id}
+            aria-pressed={i === index}
+            onClick={() => setIndex(i)}
+          >
+            <span>
+              {p.role}
+              <small>{p.company}</small>
+            </span>
+            {queue[i].reviewed && <CheckCircle2 aria-label="Reviewed" />}
+          </button>
+        ))}
+      </aside>
+      <section className="panel editor" key={c.id}>
+        <h2>{c.company}</h2>
+        <p>
+          {c.role} · {c.email}
+        </p>
+        <div className="choices">
+          {[
+            ["template", "Predefined template", FileText],
+            ["ai", "AI-generated draft", Sparkles],
+          ].map(([key, title, Icon]) => (
+            <button
+              key={key}
+              aria-pressed={kind === key}
+              onClick={() => {
+                if (key !== kind) edit({ kind: key });
+              }}
+            >
+              <b>
+                <Icon />
+                {title}
+              </b>
+              <span>{entry[key].subject}</span>
+            </button>
+          ))}
+        </div>
+        <small>
+          Role-based sample template and prewritten AI example. Each version
+          keeps its edits. No live model runs.
+        </small>
+        <label>
+          Subject
+          <input
+            value={copy.subject}
+            onChange={(e) =>
+              edit({ [kind]: { ...copy, subject: e.target.value } })
+            }
+          />
+        </label>
+        <label>
+          Message
+          <textarea
+            rows={10}
+            value={copy.body}
+            onChange={(e) =>
+              edit({ [kind]: { ...copy, body: e.target.value } })
+            }
+          />
+        </label>
+        <div className="between">
+          <label>
+            <input
+              type="checkbox"
+              disabled={!copy.body.trim() || !copy.subject.trim()}
+              checked={reviewed}
+              onChange={() => edit({ reviewed: !reviewed })}
+            />{" "}
+            I’ve reviewed this draft
+          </label>
+          <button onClick={() => edit({ [kind]: draft(c, kind) })}>
+            Restore original
+          </button>
+        </div>
+        <div className="between batch">
+          <small>Simulation only. No email will be sent.</small>
+          {done < queue.length && queue.length > 1 ? (
+            <button
+              className="primary"
+              disabled={!reviewed}
+              onClick={() => setIndex(queue.findIndex((q) => !q.reviewed))}
+            >
+              Next unreviewed <ArrowRight />
+            </button>
+          ) : (
+            <button
+              className="primary"
+              disabled={done !== queue.length}
+              onClick={() => send(queue)}
+            >
+              <Send />
+              Simulate send ({done})
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}
+export default function Leads({ area, log, setLog, complex }) {
+  const [step, go] = useState(0);
+  const [chosen, setChosen] = useState([]);
+  const [ids, select] = useState([]);
+  const [copies, save] = useState({});
+  const [notice, notify] = useState("");
+  const group = companies.filter((c) => chosen.includes(c.id));
+  const people = contacts.filter((c) => ids.includes(c.id));
+  function move(n) {
+    go(n);
+    notify("");
+    window.scrollTo(0, 0);
+  }
+  function choose(list) {
+    setChosen(list);
+    select(
+      ids.filter((id) =>
+        list.some((i) => companies[i].contacts.some((c) => c.id === id)),
+      ),
+    );
+  }
+  function send(queue) {
+    const result = sendBatch(log, queue);
+    if (result === log) {
+      notify("Check eligibility and review each draft.");
+      return;
+    }
+    setLog(result);
+    select([]);
+    save({});
+    move(3);
+    notify(
+      "Simulation recorded for " +
+        queue.length +
+        " recipient" +
+        (queue.length === 1 ? "" : "s") +
+        ". No email was sent. Each recipient now has a 90-day cooldown.",
+    );
+  }
+  return (
+    <div className="leadFlow">
+      <div className="titlebar">
+        <h1>Lead intelligence</h1>
+        <p>
+          The original tool searched across India. Try five saved Mumbai
+          searches with real companies and simulated contacts. No customer
+          relationship is implied and no email is sent.
+        </p>
+      </div>
+      <div className="stageNav">
+        {["Companies", "Contacts", "Outreach", "Activity"].map((title, i) => (
+          <button
+            key={title}
+            aria-current={step === i ? "step" : undefined}
+            disabled={(i === 1 && !chosen.length) || (i === 2 && !ids.length)}
+            onClick={() => move(i)}
+          >
+            {title}{" "}
+            {i === 1
+              ? group.length * 5
+              : i === 2
+                ? ids.length
+                : i === 3
+                  ? log.length
+                  : null}
+          </button>
+        ))}
+      </div>
+      {notice && (
+        <p role="status" className="note">
+          {notice}
+        </p>
+      )}
+      {step === 0 && (
+        <Discovery
+          area={area}
+          complex={complex}
+          chosen={chosen}
+          choose={choose}
+          next={() => move(1)}
+        />
+      )}
+      {step === 1 && (
+        <People
+          group={group}
+          ids={ids}
+          select={select}
+          log={log}
+          next={() => move(2)}
+        />
+      )}
+      {step === 2 && (
+        <Composer people={people} copies={copies} save={save} send={send} />
+      )}
+      {step === 3 && (
+        <section className="panel">
+          <h2>Session activity</h2>
+          <p>
+            {log.length
+              ? "Open a simulated message to see the version reviewed."
+              : "No simulations yet."}{" "}
+            Refresh or reset to clear this session.
+          </p>
+          {log.map((e) => (
+            <details key={e.id}>
+              <summary>
+                {e.company} · {e.role} ·{" "}
+                {e.kind === "ai" ? "AI draft" : "Predefined template"}
+              </summary>
+              <strong>{e.subject}</strong>
+              <p style={{ whiteSpace: "pre-line" }}>{e.body}</p>
+            </details>
+          ))}
+          <button onClick={() => move(chosen.length ? 1 : 0)}>
+            Back to {chosen.length ? "contacts" : "companies"}
+          </button>
+        </section>
+      )}
+    </div>
   );
 }
